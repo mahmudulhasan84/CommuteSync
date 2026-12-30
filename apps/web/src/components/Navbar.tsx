@@ -11,7 +11,7 @@ import { copy, t } from "@/lib/i18n";
 interface SessionUser {
   userId?: string;
   name?: string;
-  role?: "PASSENGER" | "HOST" | "MODERATOR";
+  roles?: Array<"PASSENGER" | "HOST" | "MODERATOR">;
   status?: string;
 }
 
@@ -42,19 +42,27 @@ export function Navbar() {
     };
   }, [pathname]);
 
+  const primaryRole: "PASSENGER" | "HOST" | "MODERATOR" = user?.roles?.includes(
+    "MODERATOR"
+  )
+    ? "MODERATOR"
+    : user?.roles?.includes("HOST")
+    ? "HOST"
+    : "PASSENGER";
+
   const dashboardHref =
-    user?.role === "MODERATOR"
+    primaryRole === "MODERATOR"
       ? "/dashboard/moderator"
-      : user?.role === "HOST"
+      : primaryRole === "HOST"
       ? "/dashboard/host"
       : "/dashboard/rider";
 
   const roleLabel =
-    user?.role === "MODERATOR"
+    primaryRole === "MODERATOR"
       ? locale === "en"
         ? "Moderator"
         : "মডারেটর"
-      : user?.role === "HOST"
+      : primaryRole === "HOST"
       ? locale === "en"
         ? "Host"
         : "হোস্ট"

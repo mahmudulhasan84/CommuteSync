@@ -81,17 +81,31 @@ export function ModeratorSafetyPanel() {
       }
 
       setUnauth(false);
+      const loadErrors: string[] = [];
       if (sosRes.ok) {
         const d = (await sosRes.json()) as { alerts?: SosAlertRow[] };
         setAlerts(d.alerts ?? []);
+      } else {
+        loadErrors.push(locale === "en" ? "SOS alerts" : "SOS অ্যালার্ট");
       }
       if (repRes.ok) {
         const d = (await repRes.json()) as { reports?: ReportRow[] };
         setReports(d.reports ?? []);
+      } else {
+        loadErrors.push(locale === "en" ? "reports" : "রিপোর্ট");
       }
       if (logRes.ok) {
         const d = (await logRes.json()) as { logs?: AuditLogRow[] };
         setLogs(d.logs ?? []);
+      } else {
+        loadErrors.push(locale === "en" ? "audit logs" : "অডিট লগ");
+      }
+      if (loadErrors.length > 0) {
+        setError(
+          locale === "en"
+            ? `Failed to load: ${loadErrors.join(", ")}.`
+            : `লোড করা যায়নি: ${loadErrors.join(", ")}।`
+        );
       }
     } catch {
       setError(locale === "en" ? "Failed to load moderator data." : "মডারেটর ডেটা লোড হয়নি।");
@@ -136,6 +150,12 @@ export function ModeratorSafetyPanel() {
           : `রিপোর্টটি ${status === "RESOLVED" ? "সমাধান" : "খারিজ"} করা হয়েছে।`
       );
       await loadAll();
+    } catch {
+      setError(
+        locale === "en"
+          ? "Network error while updating report."
+          : "রিপোর্ট আপডেট করার সময় নেটওয়ার্ক সমস্যা হয়েছে।"
+      );
     } finally {
       setResolvingId(null);
     }
@@ -188,6 +208,12 @@ export function ModeratorSafetyPanel() {
       setTargetUserId("");
       setSuspendReason("");
       await loadAll();
+    } catch {
+      setError(
+        locale === "en"
+          ? "Network error while updating user status."
+          : "ব্যবহারকারীর অবস্থা পরিবর্তনের সময় নেটওয়ার্ক সমস্যা হয়েছে।"
+      );
     } finally {
       setSuspendLoading(false);
     }

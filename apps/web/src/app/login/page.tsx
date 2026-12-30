@@ -31,8 +31,13 @@ export default function LoginPage() {
         return;
       }
       const status = data?.user?.status;
+      const roles: string[] = Array.isArray(data?.user?.roles) ? data.user.roles : [];
       if (status === "PENDING") {
         router.push("/pending-verification");
+      } else if (roles.includes("MODERATOR")) {
+        router.push("/dashboard/moderator");
+      } else if (roles.includes("HOST")) {
+        router.push("/dashboard/host");
       } else {
         router.push("/dashboard/rider");
       }
