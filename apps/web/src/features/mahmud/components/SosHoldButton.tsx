@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { PhoneCall, AlertTriangle } from "lucide-react";
-import { SOS_SENT_MESSAGE_BN } from "../lib/safety-rules";
+import { SOS_SENT_MESSAGE_BN } from "../lib/messages";
 
 interface SosHoldButtonProps {
   locale: "en" | "bn";

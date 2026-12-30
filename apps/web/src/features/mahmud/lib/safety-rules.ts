@@ -128,8 +128,4 @@ export function sanitizeBookingForHost<T extends Record<string, unknown>>(bookin
   return copy;
 }
 
-/**
- * H-12: Safe SOS confirmation message (never promises "সাহায্য আসছে").
- */
-export const SOS_SENT_MESSAGE_BN =
-  "সতর্কবার্তা মডারেটর প্যানেলে পাঠানো হয়েছে। জরুরি প্রয়োজনে এখনই ৯৯৯-এ কল করো অথবা পরিচিত কাউকে তথ্য শেয়ার করো।";
+export { SOS_SENT_MESSAGE_BN } from "./messages";

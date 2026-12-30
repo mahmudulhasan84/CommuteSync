@@ -1,19 +1,48 @@
 "use client";
 
 import React from "react";
+import { useLanguage } from "@/lib/language-context";
+import { SosHoldButton } from "./components/SosHoldButton";
+import { OfflineNotice } from "./components/OfflineNotice";
+import { NotificationPanel } from "./components/NotificationPanel";
 
 /**
- * Plug-in slots mounted inside dashboard pages so Mahmud can build H-01..H-14
- * without editing shared dashboard page files.
+ * Plug-in slots mounted inside dashboard pages so Mahmud delivers H-01..H-14
+ * cleanly without modifying shared dashboard page files.
  */
 export function MahmudRiderSlot() {
-  return null;
+  const { locale } = useLanguage();
+  return (
+    <div className="mt-6 space-y-4">
+      <div className="flex items-center justify-end">
+        <NotificationPanel />
+      </div>
+      <SosHoldButton locale={locale} />
+      <OfflineNotice />
+    </div>
+  );
 }
 
 export function MahmudHostSlot() {
-  return null;
+  const { locale } = useLanguage();
+  return (
+    <div className="mt-6 space-y-4">
+      <div className="flex items-center justify-end">
+        <NotificationPanel />
+      </div>
+      <SosHoldButton locale={locale} />
+      <OfflineNotice />
+    </div>
+  );
 }
 
 export function MahmudModeratorSlot() {
-  return null;
+  return (
+    <div className="mt-6 space-y-4">
+      <div className="flex items-center justify-end">
+        <NotificationPanel />
+      </div>
+      <OfflineNotice />
+    </div>
+  );
 }
