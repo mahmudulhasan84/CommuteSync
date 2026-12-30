@@ -178,7 +178,7 @@ export default function RegisterPage() {
                 <select
                   value={orgDomain}
                   onChange={(e) => setOrgDomain(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-line-strong bg-canvas px-3 text-sm text-ink"
+                  className="min-h-10 w-full max-w-full rounded-lg border border-line-strong bg-canvas px-3 py-2 text-sm text-ink"
                 >
                   {ORGANIZATIONS.map((org) => (
                     <option key={org.domain} value={org.domain}>
