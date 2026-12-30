@@ -1,17 +1,26 @@
 # Dependencies
+node_modules/
 /node_modules
 
-# Next.js build output
-/.next/
-/out/
+# Next.js & build outputs
+.next/
+out/
+dist/
+apps/*/.next/
+apps/*/out/
+apps/*/dist/
+packages/*/dist/
 
 # TypeScript build cache
 *.tsbuildinfo
 next-env.d.ts
 
-# Environment variables & secrets
+# Environment variables & secrets (NEVER commit .env)
 .env
 .env*.local
+apps/*/.env*
+packages/*/.env*
+!.env.example
 
 # Debug logs
 npm-debug.log*

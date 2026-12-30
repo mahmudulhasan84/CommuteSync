@@ -1,0 +1,553 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ======================================================
+// Shared Enums
+// ======================================================
+
+enum InstitutionType {
+  CAMPUS
+  CORPORATE
+}
+
+enum UserStatus {
+  PENDING
+  VERIFIED
+  SUSPENDED
+}
+
+enum Gender {
+  FEMALE
+  MALE
+  OTHER
+  UNSPECIFIED
+}
+
+enum Role {
+  HOST
+  PASSENGER
+  MODERATOR
+}
+
+enum IdReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RideStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  CHECKED_IN
+  COMPLETED
+  NO_SHOW
+}
+
+enum CancelType {
+  EARLY
+  LATE
+  SKIP_TODAY
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  RESOLVED
+  DISMISSED
+}
+
+enum SosStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum LedgerEntryType {
+  RIDE_SHARE
+  LATE_CANCEL_FEE
+  ADJUSTMENT
+}
+
+enum StatementStatus {
+  UNPAID
+  PAID
+  DISPUTED
+}
+
+enum WaitlistStatus {
+  WAITING
+  NOTIFIED
+  CONVERTED
+  CANCELLED
+}
+
+enum DemandPoolStatus {
+  COLLECTING
+  PROPOSED
+  ACTIVE
+  CLOSED
+}
+
+enum ReliabilityEventType {
+  ON_TIME
+  LATE_CANCEL
+  NO_SHOW
+}
+
+// ======================================================
+// MAHMUD-OWNED TABLES (H-01 .. H-14)
+// ======================================================
+
+model Institution {
+  id          String          @id @default(cuid())
+  name        String
+  domain      String          @unique
+  type        InstitutionType
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  memberships Membership[]
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  emailVerified Boolean    @default(false)
+  image         String?
+  gender        Gender     @default(UNSPECIFIED) // H-13 women-only check
+  language      String     @default("en") // H-14 ("en" | "bn")
+  status        UserStatus @default(PENDING) // H-02 gate
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // Better Auth relations (H-01)
+  sessions Session[]
+  accounts Account[]
+
+  // Mahmud relations
+  memberships        Membership[]
+  idReviews          IdReview[]     @relation("UserIdReviews")
+  reviewedIds        IdReview[]     @relation("ReviewerIdReviews")
+  bookings           Booking[]      @relation("PassengerBookings")
+  reportsFiled       Report[]       @relation("ReporterUser")
+  reportsReceived    Report[]       @relation("ReportedUser")
+  auditLogs          AuditLog[]
+  notifications      Notification[]
+  sosAlerts          SosAlert[]
+  blocksCreated      Block[]        @relation("BlockerUser")
+  blocksReceived     Block[]        @relation("BlockedUser")
+
+  // Alamin relations
+  vehicles           Vehicle[]
+  rideTemplates      RideTemplate[]
+  hostedRides        Ride[]
+  commutePreferences CommutePreference[]
+  ledgerEntries      LedgerEntry[]
+  monthlyStatements  MonthlyStatement[]
+  waitlistEntries    WaitlistEntry[]
+  demandMembers      DemandMember[]
+  reliabilityEvents  ReliabilityEvent[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Membership {
+  id            String      @id @default(cuid())
+  userId        String
+  institutionId String
+  role          Role        @default(PASSENGER)
+  idNumber      String?
+  createdAt     DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, institutionId, role])
+}
+
+model IdReview {
+  id           String         @id @default(cuid())
+  userId       String
+  imageUrl     String?        // Cleared after moderator decision (H-02)
+  idNumber     String
+  status       IdReviewStatus @default(PENDING)
+  reason       String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  user       User  @relation("UserIdReviews", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("ReviewerIdReviews", fields: [reviewedById], references: [id], onDelete: SetNull)
+}
+
+model Booking {
+  id                String        @id @default(cuid())
+  rideId            String
+  passengerId       String
+  fromSeq           Int
+  toSeq             Int
+  status            BookingStatus @default(PENDING)
+  maxSharePoisha    Int           // Integer poisha (H-04 / A-04 contract)
+  cancelledAt       DateTime?     // H-10
+  cancelType        CancelType?   // H-05 / H-10 / A-05
+  pinHash           String?       // H-11 Boarding PIN
+  pinFailedAttempts Int           @default(0) // H-11
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  ride      Ride @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  passenger User @relation("PassengerBookings", fields: [passengerId], references: [id], onDelete: Cascade)
+
+  @@unique([rideId, passengerId])
+  @@index([status, rideId])
+}
+
+model Report {
+  id           String       @id @default(cuid())
+  reporterId   String
+  targetUserId String
+  rideId       String?
+  reason       String
+  details      String?
+  status       ReportStatus @default(OPEN)
+  resolution   String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  reporter   User  @relation("ReporterUser", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetUser User  @relation("ReportedUser", fields: [targetUserId], references: [id], onDelete: Cascade)
+  ride       Ride? @relation(fields: [rideId], references: [id], onDelete: SetNull)
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  metaJson   Json?
+  createdAt  DateTime @default(now())
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([entityType, entityId])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  metaJson  Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model SosAlert {
+  id           String    @id @default(cuid())
+  userId       String
+  rideId       String?
+  locationText String?
+  status       SosStatus @default(OPEN)
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ride Ride? @relation(fields: [rideId], references: [id], onDelete: SetNull)
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("BlockerUser", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlockedUser", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+}
+
+// ======================================================
+// ALAMIN-OWNED TABLES (A-01 .. A-12)
+// ======================================================
+
+model Vehicle {
+  id          String         @id @default(cuid())
+  ownerId     String
+  model       String
+  color       String
+  plateNumber String         @unique
+  seatCount   Int
+  createdAt   DateTime       @default(now())
+  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  templates   RideTemplate[]
+  rides       Ride[]
+}
+
+model Stop {
+  id         String      @id @default(cuid())
+  code       String      @unique
+  nameEn     String
+  nameBn     String
+  landmarkEn String?
+  landmarkBn String?
+  lat        Float?
+  lng        Float?
+  isApproved Boolean     @default(true) // A-09 designated pickup point
+  createdAt  DateTime    @default(now())
+  routeStops RouteStop[]
+}
+
+model Route {
+  id          String         @id @default(cuid())
+  code        String         @unique
+  nameEn      String
+  nameBn      String
+  totalMeters Int            @default(0)
+  createdAt   DateTime       @default(now())
+  stops       RouteStop[]
+  templates   RideTemplate[]
+  rides       Ride[]
+}
+
+model RouteStop {
+  id             String @id @default(cuid())
+  routeId        String
+  stopId         String
+  seq            Int
+  distanceMeters Int    @default(0) // A-04 distance from origin in meters
+
+  route Route @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  stop  Stop  @relation(fields: [stopId], references: [id], onDelete: Restrict)
+
+  @@unique([routeId, seq])
+  @@unique([routeId, stopId])
+}
+
+model RideTemplate {
+  id             String   @id @default(cuid())
+  hostId         String
+  vehicleId      String
+  routeId        String
+  departureTime  String   // HH:mm in Asia/Dhaka (e.g. "07:45")
+  activeDays     Int[]    // 0=Sun .. 4=Thu
+  totalSeats     Int
+  costPoisha     Int      // Integer poisha per ride
+  isWomenOnly    Boolean  @default(false) // H-13
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  host    User    @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  route   Route   @relation(fields: [routeId], references: [id], onDelete: Restrict)
+  rides   Ride[]
+}
+
+model Ride {
+  id          String     @id @default(cuid())
+  templateId  String?
+  hostId      String
+  vehicleId   String
+  routeId     String
+  departureAt DateTime   // Stored UTC, interpreted as Asia/Dhaka
+  totalSeats  Int
+  costPoisha  Int        // Integer poisha (A-04)
+  isWomenOnly Boolean    @default(false) // H-13
+  status      RideStatus @default(SCHEDULED)
+  settledAt   DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  template          RideTemplate?      @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  host              User               @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  vehicle           Vehicle            @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  route             Route              @relation(fields: [routeId], references: [id], onDelete: Restrict)
+  segments          RideSegment[]
+  bookings          Booking[]
+  matchResults      MatchResult[]
+  ledgerEntries     LedgerEntry[]
+  waitlistEntries   WaitlistEntry[]
+  reports           Report[]
+  sosAlerts         SosAlert[]
+  reliabilityEvents ReliabilityEvent[]
+
+  @@index([routeId, departureAt, status])
+}
+
+model RideSegment {
+  id        String @id @default(cuid())
+  rideId    String
+  fromSeq   Int
+  toSeq     Int
+  seatsLeft Int
+
+  ride Ride @relation(fields: [rideId], references: [id], onDelete: Cascade)
+
+  @@unique([rideId, fromSeq, toSeq])
+}
+
+model CommutePreference {
+  id              String        @id @default(cuid())
+  userId          String
+  fromStopId      String
+  toStopId        String
+  departureWindow String        // HH:mm in Asia/Dhaka
+  womenOnly       Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matchResults    MatchResult[]
+}
+
+model MatchResult {
+  id           String            @id @default(cuid())
+  preferenceId String
+  rideId       String
+  score        Int
+  reasonJson   Json?
+  createdAt    DateTime          @default(now())
+
+  preference CommutePreference @relation(fields: [preferenceId], references: [id], onDelete: Cascade)
+  ride       Ride              @relation(fields: [rideId], references: [id], onDelete: Cascade)
+
+  @@unique([preferenceId, rideId])
+}
+
+model LedgerEntry {
+  id           String          @id @default(cuid())
+  rideId       String
+  userId       String
+  type         LedgerEntryType
+  amountPoisha Int             // Integer poisha (negative = owes, positive = host credit)
+  note         String?
+  createdAt    DateTime        @default(now())
+
+  ride Ride @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([rideId, userId, type])
+}
+
+model MonthlyStatement {
+  id          String          @id @default(cuid())
+  userId      String
+  month       String          // "YYYY-MM" in Asia/Dhaka
+  totalPoisha Int
+  status      StatementStatus @default(UNPAID)
+  dueAt       DateTime
+  paidAt      DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month])
+}
+
+model WaitlistEntry {
+  id        String         @id @default(cuid())
+  rideId    String
+  userId    String
+  fromSeq   Int
+  toSeq     Int
+  status    WaitlistStatus @default(WAITING)
+  createdAt DateTime       @default(now())
+
+  ride Ride @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([rideId, userId])
+}
+
+model DemandPool {
+  id              String           @id @default(cuid())
+  fromStopId      String
+  toStopId        String
+  departureWindow String
+  status          DemandPoolStatus @default(COLLECTING)
+  createdAt       DateTime         @default(now())
+  members         DemandMember[]
+}
+
+model DemandMember {
+  id        String     @id @default(cuid())
+  poolId    String
+  userId    String
+  createdAt DateTime   @default(now())
+  pool      DemandPool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([poolId, userId])
+}
+
+model ReliabilityEvent {
+  id        String               @id @default(cuid())
+  userId    String
+  rideId    String?
+  type      ReliabilityEventType
+  delta     Int
+  note      String?
+  createdAt DateTime             @default(now())
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ride Ride? @relation(fields: [rideId], references: [id], onDelete: SetNull)
+}

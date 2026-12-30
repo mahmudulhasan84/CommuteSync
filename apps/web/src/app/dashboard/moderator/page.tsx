@@ -13,6 +13,8 @@ import { DashboardShell } from "@/components/DashboardShell";
 import { INITIAL_VERIFICATION_QUEUE, type VerificationQueueItem, CORRIDORS } from "@/lib/data";
 import { useLanguage } from "@/lib/language-context";
 import { formatNumber, t } from "@/lib/i18n";
+import { MahmudModeratorSlot } from "@/features/mahmud";
+import { AlaminModeratorSlot } from "@/features/alamin";
 
 export default function ModeratorDashboardPage() {
   const { locale } = useLanguage();
@@ -233,6 +235,9 @@ export default function ModeratorDashboardPage() {
           </div>
         </section>
       </div>
+
+      <MahmudModeratorSlot />
+      <AlaminModeratorSlot />
     </DashboardShell>
   );
 }

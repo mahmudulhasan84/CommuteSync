@@ -7,6 +7,8 @@ import { CorridorMapSvg } from "@/components/CorridorMapSvg";
 import { CORRIDORS, INITIAL_HOST_REQUESTS, type JoinRequest } from "@/lib/data";
 import { useLanguage } from "@/lib/language-context";
 import { formatBDT, formatNumber, t } from "@/lib/i18n";
+import { MahmudHostSlot } from "@/features/mahmud";
+import { AlaminHostSlot } from "@/features/alamin";
 
 export default function HostDashboardPage() {
   const { locale } = useLanguage();
@@ -204,6 +206,9 @@ export default function HostDashboardPage() {
           </div>
         </section>
       </div>
+
+      <MahmudHostSlot />
+      <AlaminHostSlot />
     </DashboardShell>
   );
 }

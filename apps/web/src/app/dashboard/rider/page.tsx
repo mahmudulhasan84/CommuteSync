@@ -7,6 +7,8 @@ import { CorridorMapSvg } from "@/components/CorridorMapSvg";
 import { CORRIDORS } from "@/lib/data";
 import { useLanguage } from "@/lib/language-context";
 import { formatBDT, formatNumber, t } from "@/lib/i18n";
+import { MahmudRiderSlot } from "@/features/mahmud";
+import { AlaminRiderSlot } from "@/features/alamin";
 
 const WEEKDAYS = [
   { id: "sun", en: "Sun", bn: "রবি" },
@@ -258,6 +260,9 @@ export default function RiderDashboardPage() {
           </div>
         </section>
       </div>
+
+      <MahmudRiderSlot />
+      <AlaminRiderSlot />
     </DashboardShell>
   );
 }
