@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { Plus_Jakarta_Sans, Hind_Siliguri } from "next/font/google";
+import "./globals.css";
+import { LanguageProvider } from "@/lib/language-context";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const hindSiliguri = Hind_Siliguri({
+  subsets: ["bengali", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-hind-siliguri",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "CommuteSync — Verified Campus & Office Carpooling",
+  description:
+    "Safe, routine daily carpooling for verified university students and corporate employees along shared Dhaka corridors with automated monthly cost splitting.",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" className={`${jakarta.variable} ${hindSiliguri.variable}`}>
+      <body className="min-h-screen flex flex-col bg-canvas text-ink antialiased">
+        <LanguageProvider>{children}</LanguageProvider>
+      </body>
+    </html>
+  );
+}
