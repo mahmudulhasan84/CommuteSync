@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: "CommuteSync — Verified Campus & Office Carpooling",
   description:
     "Safe, routine daily carpooling for verified university students and corporate employees along shared Dhaka corridors with automated monthly cost splitting.",
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({

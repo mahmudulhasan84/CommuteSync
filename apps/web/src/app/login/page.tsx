@@ -106,12 +106,17 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-5 text-center text-xs text-ink-secondary">
-            {locale === "en" ? "New to CommuteSync? " : "নতুন ব্যবহারকারী? "}
-            <Link href="/verify" className="font-semibold text-emerald-brand hover:underline">
-              {locale === "en" ? "Verify your ID" : "আইডি যাচাই করো"}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
+            <Link href="/reset-password" className="font-medium hover:text-ink hover:underline">
+              {locale === "en" ? "Forgot password?" : "পাসওয়ার্ড ভুলে গেছ?"}
             </Link>
-          </p>
+            <span>
+              {locale === "en" ? "New? " : "নতুন? "}
+              <Link href="/register" className="font-semibold text-emerald-brand hover:underline">
+                {locale === "en" ? "Create account" : "রেজিস্টার করো"}
+              </Link>
+            </span>
+          </div>
         </div>
       </main>
       <Footer />

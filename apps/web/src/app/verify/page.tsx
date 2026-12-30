@@ -10,6 +10,8 @@ import {
   CheckCircle2,
   MailCheck,
   IdCard,
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -28,7 +30,124 @@ export default function VerifyPage() {
   const [idNumber, setIdNumber] = useState("STU-2005018");
   const [selectedCorridor, setSelectedCorridor] = useState(CORRIDORS[1].id);
   const [vehicleModel, setVehicleModel] = useState("Toyota Axio 2019 · Silver");
-  const [fileName, setFileName] = useState("institutional_id_front.jpg");
+  const [fileName, setFileName] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedReviewId, setSubmittedReviewId] = useState<string | null>(null);
+
+  const MAX_BYTES = 1 * 1024 * 1024; // 1 MB
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFileError(null);
+    setSubmitError(null);
+    const f = e.target.files?.[0];
+    if (!f) {
+      setSelectedFile(null);
+      setFileName("");
+      return;
+    }
+    const validType =
+      f.type === "image/jpeg" ||
+      f.type === "image/png" ||
+      /\.(jpe?g|png)$/i.test(f.name);
+    if (!validType) {
+      setSelectedFile(null);
+      setFileName("");
+      setFileError(
+        locale === "en"
+          ? "Only JPG or PNG images are accepted (no PDF or other formats)."
+          : "শুধুমাত্র JPG বা PNG ছবি গ্রহণ করা হয় (PDF বা অন্য ফরম্যাট নয়)।"
+      );
+      return;
+    }
+    if (f.size > MAX_BYTES) {
+      setSelectedFile(null);
+      setFileName("");
+      setFileError(
+        locale === "en"
+          ? "File is too large. Maximum allowed size is 1 MB."
+          : "ছবির আকার ১ MB-এর বেশি হতে পারবে না।"
+      );
+      return;
+    }
+    setSelectedFile(f);
+    setFileName(f.name);
+  };
+
+  const handleSubmitReview = async () => {
+    setSubmitError(null);
+    if (!idNumber.trim() || idNumber.trim().length < 3) {
+      setSubmitError(
+        locale === "en"
+          ? "Please enter a valid student or employee ID number."
+          : "সঠিক শিক্ষার্থী বা কর্মী আইডি নম্বর দাও।"
+      );
+      return;
+    }
+    if (!selectedFile) {
+      setSubmitError(
+        locale === "en"
+          ? "Please select a JPG or PNG photo of your institutional ID card (max 1 MB)."
+          : "প্রাতিষ্ঠানিক আইডি কার্ডের JPG বা PNG ছবি (সর্বোচ্চ ১ MB) নির্বাচন করো।"
+      );
+      return;
+    }
+    if (!consentChecked) {
+      setSubmitError(
+        locale === "en"
+          ? "You must check the consent box before uploading your ID photo."
+          : "আইডি ছবি আপলোড করার আগে সম্মতি বক্সে টিক দেওয়া বাধ্যতামূলক।"
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const formData = new FormData();
+      formData.append("consent", "true");
+      formData.append("idNumber", idNumber.trim());
+      formData.append("file", selectedFile);
+
+      const res = await fetch("/api/id-review", {
+        method: "POST",
+        body: formData,
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: { message?: string };
+        review?: { id?: string };
+      };
+      if (!res.ok) {
+        if (res.status === 401) {
+          setSubmitError(
+            locale === "en"
+              ? "Please sign in first to submit your ID for review."
+              : "আইডি যাচাইয়ে পাঠাতে আগে লগইন করো।"
+          );
+        } else {
+          setSubmitError(
+            data.error?.message ||
+              (locale === "en"
+                ? "Could not submit your ID review. Please try again."
+                : "আইডি যাচাইয়ের আবেদন পাঠানো যায়নি। আবার চেষ্টা করো।")
+          );
+        }
+        return;
+      }
+      setSubmittedReviewId(data.review?.id ?? "submitted");
+      setStep(3);
+    } catch {
+      setSubmitError(
+        locale === "en"
+          ? "Network error. Please check your connection and try again."
+          : "নেটওয়ার্ক সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করো।"
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const org = ORGANIZATIONS.find((o) => o.domain === orgDomain) ?? ORGANIZATIONS[0];
   const corridor = CORRIDORS.find((c) => c.id === selectedCorridor) ?? CORRIDORS[0];
@@ -274,47 +393,123 @@ export default function VerifyPage() {
               <div>
                 <span className="mb-1.5 block text-xs font-semibold text-ink-secondary">
                   {locale === "en"
-                    ? "Institutional ID card scan (preview upload)"
-                    : "প্রাতিষ্ঠানিক আইডি কার্ডের ছবি (নমুনা আপলোড)"}
+                    ? "Institutional ID card photo (JPG or PNG, max 1 MB)"
+                    : "প্রাতিষ্ঠানিক আইডি কার্ডের ছবি (JPG বা PNG, সর্বোচ্চ ১ MB)"}
                 </span>
-                <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong bg-canvas px-6 py-8 text-center transition-colors hover:border-emerald-brand">
+                <label className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-canvas px-6 py-8 text-center transition-colors ${fileError ? "border-red-400" : "border-line-strong hover:border-emerald-brand"}`}>
                   <UploadCloud className="h-7 w-7 text-teal-brand" />
                   <span className="mt-2 text-sm font-semibold text-ink">
-                    {fileName}
+                    {fileName ||
+                      (locale === "en"
+                        ? "Choose institutional ID photo"
+                        : "প্রাতিষ্ঠানিক আইডি ছবি নির্বাচন করো")}
                   </span>
                   <span className="mt-1 text-xs text-ink-muted">
                     {locale === "en"
-                      ? "Click to pick a file (stored locally for this UI preview)"
-                      : "ফাইল নির্বাচন করতে ক্লিক করো (ইউআই প্রিভিউর জন্য)"}
+                      ? "Only real JPG/PNG files up to 1 MB are accepted."
+                      : "শুধুমাত্র আসল JPG/PNG ফাইল (সর্বোচ্চ ১ MB) গ্রহণ করা হয়।"}
                   </span>
                   <input
                     type="file"
-                    accept="image/*,.pdf"
+                    accept="image/jpeg,image/png,.jpg,.jpeg,.png"
                     className="sr-only"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) setFileName(f.name);
-                    }}
+                    onChange={handleFileChange}
                   />
                 </label>
+                {fileError && (
+                  <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-red-600">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{fileError}</span>
+                  </p>
+                )}
               </div>
+
+              {/* Mandatory privacy & consent notice (zero NID) */}
+              <div className="rounded-xl border border-line bg-tint/70 p-4">
+                <p className="text-xs font-bold text-ink">
+                  {locale === "en"
+                    ? "Privacy & ID handling notice (No NID required)"
+                    : "গোপনীয়তা ও আইডি সুরক্ষা নীতি (কোনো NID নেওয়া হয় না)"}
+                </p>
+                <ul className="mt-2 space-y-1 text-xs leading-relaxed text-ink-secondary">
+                  <li>
+                    •{" "}
+                    {locale === "en"
+                      ? "Why we take it: strictly to confirm you belong to your university or workplace directory."
+                      : "কেন নেওয়া হচ্ছে: শুধুমাত্র তুমি তোমার বিশ্ববিদ্যালয় বা অফিসের সদস্য তা নিশ্চিত করতে।"}
+                  </li>
+                  <li>
+                    •{" "}
+                    {locale === "en"
+                      ? "Who sees it: only authorized community moderators of your own institution."
+                      : "কে দেখবে: শুধুমাত্র তোমার প্রতিষ্ঠানের অনুমোদিত কমিউনিটি মডারেটর।"}
+                  </li>
+                  <li>
+                    •{" "}
+                    {locale === "en"
+                      ? "When it is deleted: the image is permanently wiped immediately after approval or rejection."
+                      : "কখন মুছে ফেলা হবে: অনুমোদন বা বাতিলের সিদ্ধান্তের সাথে সাথেই ছবি স্থায়ীভাবে মুছে ফেলা হবে।"}
+                  </li>
+                  <li>
+                    •{" "}
+                    {locale === "en"
+                      ? "Do NOT upload your National ID (NID), passport, or driving license."
+                      : "জাতীয় পরিচয়পত্র (NID), পাসপোর্ট বা ড্রাইভিং লাইসেন্স কখনোই আপলোড করবে না।"}
+                  </li>
+                </ul>
+                <label className="mt-3 flex cursor-pointer items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={consentChecked}
+                    onChange={(e) => {
+                      setConsentChecked(e.target.checked);
+                      setSubmitError(null);
+                    }}
+                    className="mt-0.5 h-4 w-4 rounded border-line-strong text-emerald-brand focus:ring-emerald-brand"
+                  />
+                  <span className="text-xs font-medium text-ink">
+                    {locale === "en"
+                      ? "I understand and consent to uploading my institutional ID photo for one-time moderator verification."
+                      : "আমি উপরের শর্তগুলো বুঝেছি এবং এককালীন মডারেটর যাচাইয়ের জন্য আমার প্রাতিষ্ঠানিক আইডি ছবি আপলোডে সম্মতি দিচ্ছি।"}
+                  </span>
+                </label>
+              </div>
+
+              {submitError && (
+                <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{submitError}</span>
+                </div>
+              )}
 
               <div className="flex items-center justify-between border-t border-line pt-5">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="inline-flex h-10 items-center justify-center rounded-lg border border-line-strong px-5 text-sm font-semibold text-ink hover:bg-tint cursor-pointer"
+                  disabled={submitting}
+                  className="inline-flex h-10 items-center justify-center rounded-lg border border-line-strong px-5 text-sm font-semibold text-ink hover:bg-tint disabled:opacity-50 cursor-pointer"
                 >
                   {locale === "en" ? "Back" : "পিছনে"}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStep(3)}
-                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-emerald-dark cursor-pointer"
+                  onClick={handleSubmitReview}
+                  disabled={submitting || !consentChecked || !selectedFile}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-emerald-dark disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                 >
-                  <ShieldCheck className="h-4 w-4" />
+                  {submitting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <ShieldCheck className="h-4 w-4" />
+                  )}
                   <span>
-                    {locale === "en" ? "Submit for moderator check" : "মডারেটর যাচাইয়ে পাঠাও"}
+                    {submitting
+                      ? locale === "en"
+                        ? "Submitting..."
+                        : "পাঠানো হচ্ছে..."
+                      : locale === "en"
+                      ? "Submit for moderator check"
+                      : "মডারেটর যাচাইয়ে পাঠাও"}
                   </span>
                 </button>
               </div>
@@ -328,13 +523,13 @@ export default function VerifyPage() {
                 <div>
                   <h2 className="text-sm font-bold">
                     {locale === "en"
-                      ? "Verification packet ready for review"
-                      : "যাচাইকরণের আবেদন সফলভাবে প্রস্তুত হয়েছে"}
+                      ? "Verification submitted for moderator review"
+                      : "যাচাইকরণের আবেদন সফলভাবে পাঠানো হয়েছে"}
                   </h2>
                   <p className="mt-1 text-xs leading-relaxed">
                     {locale === "en"
-                      ? "In the full backend phase, your community moderator approves this card before unlocking live seat bookings."
-                      : "সম্পূর্ণ ব্যাকএন্ড যুক্ত হলে মডারেটর এই আইডি অনুমোদন করার পর লাইভ আসন বুকিং চালু হবে।"}
+                      ? `Reference #${submittedReviewId ?? "pending"}. Your community moderator will review and delete the uploaded image immediately after approval or rejection.`
+                      : `রেফারেন্স #${submittedReviewId ?? "pending"}। তোমার প্রতিষ্ঠানের মডারেটর যাচাই করার পরপরই আপলোড করা ছবি স্থায়ীভাবে মুছে ফেলা হবে।`}
                   </p>
                 </div>
               </div>
@@ -387,7 +582,13 @@ export default function VerifyPage() {
                 >
                   {locale === "en" ? "Edit details" : "তথ্য পরিবর্তন করো"}
                 </button>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    href="/pending-verification"
+                    className="inline-flex h-10 items-center justify-center rounded-lg border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-tint"
+                  >
+                    {locale === "en" ? "Verification status" : "যাচাইয়ের অবস্থা দেখো"}
+                  </Link>
                   <Link
                     href="/dashboard/moderator"
                     className="inline-flex h-10 items-center justify-center rounded-lg border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-tint"
