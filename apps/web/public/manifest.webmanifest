@@ -1,0 +1,10 @@
+{
+  "name": "CommuteSync",
+  "short_name": "CommuteSync",
+  "description": "Verified campus and office routine carpooling for Dhaka communities.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7FAFA",
+  "theme_color": "#059669",
+  "lang": "en"
+}
