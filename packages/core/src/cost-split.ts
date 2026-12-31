@@ -46,3 +46,105 @@ export function splitCostByWeightPoisha(
     amountPoisha: r.floor + (bonusMap.get(r.userId) ?? 0),
   }));
 }
+
+export interface TripSegmentInput {
+  seq: number;
+  meters: number;
+}
+
+export interface TripRiderInput {
+  userId: string;
+  fromSeq: number;
+  toSeq: number;
+}
+
+export interface TripSplitResult {
+  hostShare: number;
+  shares: Array<{ userId: string; amountPoisha: number }>;
+}
+
+/**
+ * A-04 exact segment-based cost split in integer poisha.
+ * - Segment cost = floor(tripCost * meters / totalMeters), remainder on last segment.
+ * - Riders covering segment + Host split equally; rider share floored, remainder to Host.
+ * - Invariant: hostShare + sum(shares) === tripCost.
+ */
+export function splitTrip(
+  tripCost: number,
+  segments: TripSegmentInput[],
+  riders: TripRiderInput[]
+): TripSplitResult {
+  const cost = Math.max(0, Math.round(tripCost));
+  const riderTotals = new Map<string, number>();
+  for (const r of riders) {
+    if (!riderTotals.has(r.userId)) riderTotals.set(r.userId, 0);
+  }
+
+  if (cost === 0 || segments.length === 0) {
+    return {
+      hostShare: cost,
+      shares: riders.map((r) => ({ userId: r.userId, amountPoisha: 0 })),
+    };
+  }
+
+  if (riders.length === 0) {
+    return { hostShare: cost, shares: [] };
+  }
+
+  const ordered = [...segments].sort((a, b) => a.seq - b.seq);
+  const totalMeters = ordered.reduce((sum, s) => sum + Math.max(0, s.meters), 0);
+
+  if (totalMeters <= 0) {
+    return {
+      hostShare: cost,
+      shares: riders.map((r) => ({ userId: r.userId, amountPoisha: 0 })),
+    };
+  }
+
+  const segCosts = ordered.map((s) => Math.floor((cost * Math.max(0, s.meters)) / totalMeters));
+  const allocated = segCosts.reduce((sum, c) => sum + c, 0);
+  segCosts[segCosts.length - 1] += cost - allocated;
+
+  let hostShare = 0;
+
+  for (let i = 0; i < ordered.length; i++) {
+    const seg = ordered[i];
+    const segCost = segCosts[i];
+    const activeRiders = riders.filter((r) => r.fromSeq <= seg.seq && seg.seq < r.toSeq);
+
+    if (activeRiders.length === 0) {
+      hostShare += segCost;
+      continue;
+    }
+
+    const headCount = activeRiders.length + 1; // riders + Host
+    const perRider = Math.floor(segCost / headCount);
+    const segRiderTotal = perRider * activeRiders.length;
+    hostShare += segCost - segRiderTotal;
+
+    for (const r of activeRiders) {
+      riderTotals.set(r.userId, (riderTotals.get(r.userId) ?? 0) + perRider);
+    }
+  }
+
+  return {
+    hostShare,
+    shares: riders.map((r) => ({
+      userId: r.userId,
+      amountPoisha: riderTotals.get(r.userId) ?? 0,
+    })),
+  };
+}
+
+/**
+ * Shared contract (A-04): Max share a rider could pay (assuming only Host + this rider).
+ */
+export function quoteMaxShare(
+  tripCost: number,
+  segments: TripSegmentInput[],
+  fromSeq: number,
+  toSeq: number
+): number {
+  const result = splitTrip(tripCost, segments, [{ userId: "__quote__", fromSeq, toSeq }]);
+  return result.shares[0]?.amountPoisha ?? 0;
+}

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: commutesync-worker
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm install && npm --workspace=@commutesync/core run build && npm --workspace=@commutesync/db run generate && npm --workspace=@commutesync/worker run build
+    startCommand: npm --workspace=@commutesync/worker run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_TIMEZONE
+        value: Asia/Dhaka
+      - key: DIRECT_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: WORKER_SECRET
+        sync: false
+      - key: CRON_SECRET
+        sync: false
