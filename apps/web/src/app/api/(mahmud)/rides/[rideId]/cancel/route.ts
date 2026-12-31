@@ -5,11 +5,11 @@ import { createNotificationDb } from "@/features/mahmud/lib/server/notifications
 
 export async function POST(
   req: Request,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ rideId: string }> }
 ) {
   try {
     const ctx = await requireUser("HOST");
-    const { id } = await context.params;
+    const { rideId: id } = await context.params;
     const body = (await req.json()) as { reason?: string };
     const reason = validateHostRideCancel(body.reason);
 
