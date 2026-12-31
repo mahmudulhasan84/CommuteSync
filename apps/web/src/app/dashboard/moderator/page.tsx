@@ -444,8 +444,12 @@ export default function ModeratorDashboardPage() {
         </div>
       )}
 
-      <MahmudModeratorSlot />
-      <AlaminModeratorSlot />
+      {!loading && !unauth && (
+        <>
+          <MahmudModeratorSlot />
+          <AlaminModeratorSlot />
+        </>
+      )}
     </DashboardShell>
   );
 }

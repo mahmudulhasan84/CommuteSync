@@ -4,7 +4,8 @@ import {
   jsonError,
   jsonOk,
 } from "@/features/mahmud/lib";
-import { quoteMaxShare, hasOverdue } from "@/features/mahmud/lib/stubs";
+import { quoteMaxShare as coreQuoteMaxShare } from "@commutesync/core";
+import { hasOverdue as realHasOverdue } from "@/features/alamin/server/overdue";
 import { requireUser, extractErrorResponse } from "@/features/mahmud/lib/server/session";
 import { isBlockedDb } from "@/features/mahmud/lib/server/safety";
 import { createNotificationDb } from "@/features/mahmud/lib/server/notifications";
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
 
     const [blocked, overdue, existingBooking, acceptedAroundWindow] = await Promise.all([
       isBlockedDb(ctx.userId, ride.hostId),
-      hasOverdue(ctx.userId),
+      realHasOverdue(ctx.userId),
       prisma.booking.findUnique({
         where: {
           rideId_passengerId: {
@@ -105,8 +106,21 @@ export async function POST(req: Request) {
       segmentSeatsLeft: perHopSeatsLeft,
     });
 
-    // Server-side share calculation (never trusts client value)
-    const maxSharePoisha = await quoteMaxShare(ride.id, fromSeq, toSeq);
+    // Server-side share calculation using @commutesync/core quoteMaxShare (never trusts client value)
+    const orderedStops = [...ride.route.stops].sort((a, b) => a.seq - b.seq);
+    const segmentInputs =
+      orderedStops.length > 1
+        ? orderedStops.slice(0, -1).map((st, idx) => ({
+            seq: st.seq,
+            meters: Math.max(100, (orderedStops[idx + 1]?.distanceMeters ?? 0) - st.distanceMeters),
+          }))
+        : [...ride.segments]
+            .sort((a, b) => a.fromSeq - b.fromSeq)
+            .map((s) => ({ seq: s.fromSeq, meters: 1000 }));
+    const maxSharePoisha =
+      segmentInputs.length > 0
+        ? coreQuoteMaxShare(ride.costPoisha, segmentInputs, fromSeq, toSeq)
+        : Math.floor(ride.costPoisha / 2);
 
     // Handle re-booking after CANCELLED / REJECTED without hitting @@unique([rideId, passengerId])
     const booking =

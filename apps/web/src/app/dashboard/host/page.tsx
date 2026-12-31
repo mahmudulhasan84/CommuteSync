@@ -116,6 +116,7 @@ export default function HostDashboardPage() {
           : "বুকিং অনুরোধ প্রত্যাখ্যান করা হয়েছে।"
       );
       await loadBookings();
+      window.dispatchEvent(new CustomEvent("commutesync:rides-changed"));
     } catch {
       setError(locale === "en" ? "Network error." : "নেটওয়ার্ক সমস্যা হয়েছে।");
     } finally {
@@ -312,8 +313,23 @@ export default function HostDashboardPage() {
                     {locale === "en" ? req.ride.route.nameEn : req.ride.route.nameBn} · Stop #
                     {req.fromSeq} → #{req.toSeq}
                   </p>
-                  <p className="mt-1 text-[11px] font-mono text-ink-muted">
-                    Booking ID: {req.id}
+                  <p className="mt-1 flex items-center justify-between gap-2 text-[11px] font-mono text-ink-muted">
+                    <span className="truncate">Booking ID: {req.id}</span>
+                    {req.status === "ACCEPTED" && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          window.dispatchEvent(
+                            new CustomEvent("commutesync:fill-checkin", {
+                              detail: { bookingId: req.id },
+                            })
+                          )
+                        }
+                        className="shrink-0 font-sans font-semibold text-emerald-700 hover:underline cursor-pointer"
+                      >
+                        {locale === "en" ? "Use in Check-in" : "চেক-ইনে ব্যবহার"}
+                      </button>
+                    )}
                   </p>
 
                   {req.status === "PENDING" ? (
@@ -359,8 +375,12 @@ export default function HostDashboardPage() {
         </section>
       </div>
 
-      <MahmudHostSlot activeRideId={activeRideId} />
-      <AlaminHostSlot />
+      {!loading && !unauth && (
+        <>
+          <MahmudHostSlot activeRideId={activeRideId} />
+          <AlaminHostSlot />
+        </>
+      )}
     </DashboardShell>
   );
 }

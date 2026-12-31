@@ -110,7 +110,13 @@ export function NotificationPanel() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-30 mt-2 w-80 overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
+        <>
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-line bg-surface shadow-xl">
           <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5 text-xs">
             <span className="font-bold text-ink">
               {locale === "en" ? "Recent alerts" : "সাম্প্রতিক নোটিশ"}
@@ -155,6 +161,7 @@ export function NotificationPanel() {
             </ul>
           )}
         </div>
+        </>
       )}
     </div>
   );

@@ -148,6 +148,9 @@ export function MyBookingsPanel() {
 
   useEffect(() => {
     loadBookings();
+    const onBookingsChanged = () => void loadBookings();
+    window.addEventListener("commutesync:bookings-changed", onBookingsChanged);
+    return () => window.removeEventListener("commutesync:bookings-changed", onBookingsChanged);
   }, [loadBookings]);
 
   const { upcoming, past } = useMemo(() => {

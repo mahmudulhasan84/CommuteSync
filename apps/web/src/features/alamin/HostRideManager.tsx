@@ -94,6 +94,9 @@ export const HostRideManager = React.memo(function HostRideManager() {
 
   useEffect(() => {
     void loadData();
+    const onRidesChanged = () => void loadData();
+    window.addEventListener("commutesync:rides-changed", onRidesChanged);
+    return () => window.removeEventListener("commutesync:rides-changed", onRidesChanged);
   }, [loadData]);
 
   const maxLimitPoisha = useMemo(() => {
@@ -501,9 +504,23 @@ export const HostRideManager = React.memo(function HostRideManager() {
                         {formatPoishaBDT(r.costPoisha, locale)}
                       </span>
                       {r.status === "SCHEDULED" && (
-                        <button
-                          type="button"
-                          disabled={!allMarked}
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              window.dispatchEvent(
+                                new CustomEvent("commutesync:fill-cancel-ride", {
+                                  detail: { rideId: r.id },
+                                })
+                              )
+                            }
+                            className="rounded-lg border border-rose-200 px-2 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-50"
+                          >
+                            {locale === "bn" ? "বাতিলে দিন" : "Cancel ID"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!allMarked}
                           title={
                             !allMarked
                               ? locale === "bn"
@@ -543,9 +560,10 @@ export const HostRideManager = React.memo(function HostRideManager() {
                               ? "border-teal-600 bg-teal-600 text-white hover:bg-teal-700"
                               : "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
                           }`}
-                        >
-                          {locale === "bn" ? "রাইড শেষ" : "End Ride"}
-                        </button>
+                          >
+                            {locale === "bn" ? "রাইড শেষ" : "End Ride"}
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>

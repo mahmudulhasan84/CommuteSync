@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertCircle,
   Ban,
@@ -28,6 +28,23 @@ export function HostControlsPanel() {
 
   // Women-only ride toggle (H-13)
   const [womenOnly, setWomenOnly] = useState(false);
+
+  useEffect(() => {
+    const onFillCheckin = (e: Event) => {
+      const id = (e as CustomEvent<{ bookingId?: string }>).detail?.bookingId;
+      if (id) setBookingId(id);
+    };
+    const onFillCancel = (e: Event) => {
+      const id = (e as CustomEvent<{ rideId?: string }>).detail?.rideId;
+      if (id) setRideId(id);
+    };
+    window.addEventListener("commutesync:fill-checkin", onFillCheckin);
+    window.addEventListener("commutesync:fill-cancel-ride", onFillCancel);
+    return () => {
+      window.removeEventListener("commutesync:fill-checkin", onFillCheckin);
+      window.removeEventListener("commutesync:fill-cancel-ride", onFillCancel);
+    };
+  }, []);
 
   const handleCheckin = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -86,6 +86,7 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
           msg: locale === "bn" ? "বুকিং অনুরোধ পাঠানো হয়েছে ✓" : "Seat request sent ✓",
         },
       }));
+      window.dispatchEvent(new CustomEvent("commutesync:bookings-changed"));
     } finally {
       setBookingRideId(null);
     }
@@ -165,7 +166,7 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
 
       {/* A3-102 2-Col Form + Live Status */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-2.5 items-center">
-        <form onSubmit={handleSearch} className="xl:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+        <form onSubmit={handleSearch} className="xl:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
         <select
           value={fromStopId}
           onChange={(e) => setFromStopId(e.target.value)}
@@ -197,14 +198,14 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
           className="rounded-xl border border-slate-200 px-3 py-2"
         />
 
-        <div className="flex items-center gap-1.5">
+        <div className="sm:col-span-2 lg:col-span-2 flex items-center gap-1.5">
           <input
             type="number"
             min={0}
             max={120}
             value={flexMinutes}
             onChange={(e) => setFlexMinutes(Number(e.target.value))}
-            className="w-full rounded-xl border border-slate-200 px-2.5 py-2"
+            className="min-w-[64px] w-full rounded-xl border border-slate-200 px-2.5 py-2"
             title="Flex minutes"
           />
           <span className="text-slate-500 shrink-0">{locale === "bn" ? "মি." : "min"}</span>
@@ -214,7 +215,7 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
             max={3000}
             value={maxWalkM}
             onChange={(e) => setMaxWalkM(Number(e.target.value))}
-            className="w-full rounded-xl border border-slate-200 px-2.5 py-2"
+            className="min-w-[72px] w-full rounded-xl border border-slate-200 px-2.5 py-2"
             title="Max walk meters"
           />
           <span className="text-slate-500 shrink-0">m</span>
@@ -395,13 +396,35 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setFallbackStatus(
-                    locale === "bn"
-                      ? "Demand Pool সেকশনে আপনার গ্রুপ আগ্রহ পাঠানো যাবে।"
-                      : "You can join a CNG Demand Pool below."
-                  )
-                }
+                onClick={async () => {
+                  setFallbackStatus(null);
+                  const res = await fetch("/api/demand-pools", {
+                    method: "POST",
+                    headers: { "content-type": "application/json" },
+                    body: JSON.stringify({
+                      fromStopId,
+                      toStopId,
+                      preferredDate: new Date().toISOString().slice(0, 10),
+                      preferredTime,
+                      womenOnly: false,
+                    }),
+                  });
+                  if (res.ok) {
+                    setFallbackStatus(
+                      locale === "bn"
+                        ? "CNG Demand Pool-এ আপনার গ্রুপ আগ্রহ যুক্ত হয়েছে ✓"
+                        : "Added your trip to CNG Demand Pool ✓"
+                    );
+                  } else {
+                    const d = await res.json().catch(() => ({}));
+                    setFallbackStatus(
+                      d.error?.message ??
+                        (locale === "bn"
+                          ? "Demand Pool-এ যোগ দেওয়া যায়নি।"
+                          : "Could not join Demand Pool.")
+                    );
+                  }
+                }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-800"
               >
                 <Users className="h-3.5 w-3.5" />
