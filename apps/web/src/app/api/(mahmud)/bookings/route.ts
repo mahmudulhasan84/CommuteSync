@@ -69,9 +69,17 @@ export async function POST(req: Request) {
       }),
     ]);
 
-    const overlappingSeats = ride.segments
-      .filter((s) => s.fromSeq < toSeq && s.toSeq > fromSeq)
-      .map((s) => s.seatsLeft);
+    const perHopSeatsLeft: number[] = [];
+    if (Number.isInteger(fromSeq) && Number.isInteger(toSeq) && fromSeq >= 0 && fromSeq < toSeq) {
+      for (let hop = fromSeq; hop < toSeq; hop++) {
+        const covering = ride.segments.filter((s) => s.fromSeq <= hop && s.toSeq > hop);
+        if (covering.length === 0) {
+          perHopSeatsLeft.push(ride.totalSeats);
+        } else {
+          perHopSeatsLeft.push(Math.min(...covering.map((s) => s.seatsLeft)));
+        }
+      }
+    }
 
     validateBookingRequest({
       userId: ctx.userId,
@@ -88,7 +96,7 @@ export async function POST(req: Request) {
       hasOverdue: overdue,
       hasActiveBookingSameRide: Boolean(existingSameRide),
       hasAcceptedBookingWithin60Min: Boolean(acceptedAroundWindow),
-      segmentSeatsLeft: overlappingSeats.length > 0 ? overlappingSeats : new Array(Math.max(1, toSeq - fromSeq)).fill(ride.totalSeats),
+      segmentSeatsLeft: perHopSeatsLeft,
     });
 
     // Server-side share calculation (never trusts client value)
