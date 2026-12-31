@@ -31,6 +31,15 @@ export async function POST(req: Request) {
       return jsonError(403, "ACCOUNT_SUSPENDED", "তোমার অ্যাকাউন্টটি স্থগিত করা হয়েছে।");
     }
 
+    // H-01 security rule: NEVER allow sign-in before email OTP is verified
+    if (!user.emailVerified) {
+      return jsonError(
+        403,
+        "EMAIL_NOT_VERIFIED",
+        "আগে তোমার ইমেইলে পাঠানো ৬ সংখ্যার OTP দিয়ে ইমেইল যাচাই করো।"
+      );
+    }
+
     const session = await createDbSession(user.id);
     await setSessionCookie(session.rawToken, session.expiresAt);
 
