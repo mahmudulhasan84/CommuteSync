@@ -2,35 +2,53 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ChevronLeft, ChevronRight, MapPinned, Search } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, MapPin, Search } from "lucide-react";
 import {
-  A09_VARIETIES,
-  type A09VarietyConfig,
-} from "@/features/alamin/explorer/a09-catalog";
-import { A09LivePreview } from "@/features/alamin/explorer/A09LivePreview";
+  A09_STEP_VARIETIES,
+  type A09StepVariety,
+} from "@/features/alamin/explorer/a09-steps-catalog";
+import { A09StepsPreview } from "@/features/alamin/explorer/A09StepsPreview";
+
+const STEPS = [
+  { id: 1 as const, label: "ধাপ ১: প্রস্তাব (approved=false) ও অনুমোদন" },
+  { id: 2 as const, label: "ধাপ ২: ৫০ মিটার নিকটস্থ স্টপ" },
+  { id: 3 as const, label: "ধাপ ৩: ভবিষ্যতের রাইড ও স্টপ বন্ধ" },
+  { id: 4 as const, label: "ধাপ ৪: বাসার ঠিকানা গোপন ও উৎস" },
+];
 
 export default function A09ExplorerPage() {
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(1);
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState<A09VarietyConfig>(A09_VARIETIES[0]);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [active, setActive] = useState<A09StepVariety>(A09_STEP_VARIETIES[0]);
+  const [pickedByStep, setPickedByStep] = useState<Record<number, string>>({});
   const railRef = useRef<HTMLDivElement | null>(null);
 
+  const stepConfig = STEPS.find((s) => s.id === activeStep) ?? STEPS[0];
+
   const filtered = useMemo(() => {
+    const stepItems = A09_STEP_VARIETIES.filter((v) => v.step === activeStep);
     const q = query.trim().toLowerCase();
-    if (!q) return A09_VARIETIES;
-    return A09_VARIETIES.filter(
+    if (!q) return stepItems;
+    return stepItems.filter(
       (v) =>
         v.code.toLowerCase().includes(q) ||
         v.name.toLowerCase().includes(q) ||
         v.nameBn.includes(query) ||
         v.pattern.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [activeStep, query]);
 
   const activeIdx = useMemo(
     () => Math.max(0, filtered.findIndex((item) => item.id === active.id)),
     [filtered, active.id]
   );
+
+  const selectStep = (stepId: 1 | 2 | 3 | 4) => {
+    setActiveStep(stepId);
+    setQuery("");
+    const first = A09_STEP_VARIETIES.find((v) => v.step === stepId);
+    if (first) setActive(first);
+  };
 
   const stepOption = (dir: -1 | 1) => {
     if (filtered.length === 0) return;
@@ -64,20 +82,33 @@ export default function A09ExplorerPage() {
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Moderator Dashboard
             </Link>
             <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <MapPinned className="h-5 w-5 text-teal-700" />
-              A-09 Visual Explorer ({activeIdx + 1}/{filtered.length}) — ৫০টি স্বতন্ত্র Pickup Point ও স্টপ অনুমোদন ডিজাইন
+              <MapPin className="h-5 w-5 text-teal-700" />
+              A-09 {stepConfig.label} ({activeIdx + 1}/{filtered.length})
             </h1>
           </div>
-          {picked && (
-            <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-800">
-              Selected: {picked}
-            </div>
-          )}
+
+          <div className="flex flex-wrap gap-1.5">
+            {STEPS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => selectStep(s.id)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold border transition ${
+                  activeStep === s.id
+                    ? "bg-teal-700 text-white border-teal-700"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                {s.label}
+                {pickedByStep[s.id] ? ` (${pickedByStep[s.id]})` : ""}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <A09LivePreview
+        <A09StepsPreview
           variety={active}
-          onSelect={(v) => setPicked(`${v.code} (${v.name})`)}
+          onSelect={(v) => setPickedByStep((prev) => ({ ...prev, [activeStep]: v.code }))}
         />
 
         <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-3">
@@ -87,7 +118,7 @@ export default function A09ExplorerPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search 50 unique A-09 forms..."
+                placeholder={`Search ${stepConfig.label}...`}
                 className="w-full rounded-lg border border-slate-200 pl-8 pr-2.5 py-1 text-xs"
               />
             </div>

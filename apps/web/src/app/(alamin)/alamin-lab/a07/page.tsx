@@ -2,35 +2,52 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Lock, Search } from "lucide-react";
 import {
-  A07_VARIETIES,
-  type A07VarietyConfig,
-} from "@/features/alamin/explorer/a07-catalog";
-import { A07LivePreview } from "@/features/alamin/explorer/A07LivePreview";
+  A07_STEP_VARIETIES,
+  type A07StepVariety,
+} from "@/features/alamin/explorer/a07-steps-catalog";
+import { A07StepsPreview } from "@/features/alamin/explorer/A07StepsPreview";
+
+const STEPS = [
+  { id: 1 as const, label: "ধাপ ১: hasOverdue ও বুকিং/ওয়েটলিস্ট লক" },
+  { id: 2 as const, label: "ধাপ ২: 'দিয়েছি' চাপলে অটো-আনলক" },
+  { id: 3 as const, label: "ধাপ ৩: Host রাইড, SOS ও বাতিল সচল" },
+];
 
 export default function A07ExplorerPage() {
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3>(1);
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState<A07VarietyConfig>(A07_VARIETIES[0]);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [active, setActive] = useState<A07StepVariety>(A07_STEP_VARIETIES[0]);
+  const [pickedByStep, setPickedByStep] = useState<Record<number, string>>({});
   const railRef = useRef<HTMLDivElement | null>(null);
 
+  const stepConfig = STEPS.find((s) => s.id === activeStep) ?? STEPS[0];
+
   const filtered = useMemo(() => {
+    const stepItems = A07_STEP_VARIETIES.filter((v) => v.step === activeStep);
     const q = query.trim().toLowerCase();
-    if (!q) return A07_VARIETIES;
-    return A07_VARIETIES.filter(
+    if (!q) return stepItems;
+    return stepItems.filter(
       (v) =>
         v.code.toLowerCase().includes(q) ||
         v.name.toLowerCase().includes(q) ||
         v.nameBn.includes(query) ||
         v.pattern.toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [activeStep, query]);
 
   const activeIdx = useMemo(
     () => Math.max(0, filtered.findIndex((item) => item.id === active.id)),
     [filtered, active.id]
   );
+
+  const selectStep = (stepId: 1 | 2 | 3) => {
+    setActiveStep(stepId);
+    setQuery("");
+    const first = A07_STEP_VARIETIES.find((v) => v.step === stepId);
+    if (first) setActive(first);
+  };
 
   const stepOption = (dir: -1 | 1) => {
     if (filtered.length === 0) return;
@@ -64,20 +81,33 @@ export default function A07ExplorerPage() {
               <ArrowLeft className="h-3.5 w-3.5" /> Back to Rider Dashboard
             </Link>
             <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-600" />
-              A-07 Visual Explorer ({activeIdx + 1}/{filtered.length}) — ৫০টি স্বতন্ত্র বকেয়া ও আনলক ডিজাইন
+              <Lock className="h-5 w-5 text-teal-700" />
+              A-07 {stepConfig.label} ({activeIdx + 1}/{filtered.length})
             </h1>
           </div>
-          {picked && (
-            <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-800">
-              Selected: {picked}
-            </div>
-          )}
+
+          <div className="flex flex-wrap gap-1.5">
+            {STEPS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => selectStep(s.id)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold border transition ${
+                  activeStep === s.id
+                    ? "bg-teal-700 text-white border-teal-700"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                {s.label}
+                {pickedByStep[s.id] ? ` (${pickedByStep[s.id]})` : ""}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <A07LivePreview
+        <A07StepsPreview
           variety={active}
-          onSelect={(v) => setPicked(`${v.code} (${v.name})`)}
+          onSelect={(v) => setPickedByStep((prev) => ({ ...prev, [activeStep]: v.code }))}
         />
 
         <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-3">
@@ -87,7 +117,7 @@ export default function A07ExplorerPage() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search 50 unique A-07 forms..."
+                placeholder={`Search ${stepConfig.label}...`}
                 className="w-full rounded-lg border border-slate-200 pl-8 pr-2.5 py-1 text-xs"
               />
             </div>

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, Info, Sparkles, Timer, TrainFront } from "lucide-react";
+import { Bus, Clock, Sparkles, Timer, TrainFront } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
 
 interface WaitlistRow {
@@ -45,8 +45,34 @@ export const WaitlistPanel = React.memo(function WaitlistPanel() {
           <Clock className="h-4 w-4 text-teal-700" />
           {locale === "bn" ? "ওয়েটলিস্ট ও বিকল্প রাইড (A-10)" : "Waitlist & Alternatives (A-10)"}
         </h3>
-        <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-          <Sparkles className="h-2.5 w-2.5" /> Q-021
+        <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-bold text-teal-800">
+          <Sparkles className="h-2.5 w-2.5" /> A10-110 · A10-201 · A10-304 · A10-407
+        </span>
+      </div>
+
+      {/* A10-110: Warm Full-Ride Waitlist Card */}
+      <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950">
+        {locale === "bn"
+          ? "এই রাইডে এখন কোনো সিট খালি নেই — ওয়েটলিস্টে যোগ দিলে সিট খালি হওয়ামাত্র নোটিশ পাবেন।"
+          : "No seats left on a matching ride? Join the waitlist to be notified as soon as a seat opens."}
+      </div>
+
+      {/* A10-201: FIFO Full-Segment Match Queue */}
+      <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <b>{locale === "bn" ? "FIFO কিউ:" : "FIFO Queue:"}</b>{" "}
+          {locale === "bn"
+            ? "সিট খালি হলে ক্রমে প্রথম যাঁর পুরো পথে (fromSeq → toSeq) সিট হয়, তিনিই নোটিশ পান।"
+            : "When a seat frees up, the first queued rider whose full segment range fits is notified."}
+        </div>
+        <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold">
+          {notifiedEntry
+            ? locale === "bn"
+              ? "১ জন নোটিশপ্রাপ্ত ✓"
+              : "1 Notified ✓"
+            : locale === "bn"
+              ? `${entries.length} জন কিউয়ে`
+              : `${entries.length} Queued`}
         </span>
       </div>
 
@@ -105,13 +131,11 @@ export const WaitlistPanel = React.memo(function WaitlistPanel() {
         </div>
       )}
 
-      <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-[11px] text-slate-600 flex items-center gap-2">
-        <Info className="h-3.5 w-3.5 text-slate-500 shrink-0" />
-        <span>
-          {locale === "bn"
-            ? "ওয়েটলিস্টে সিট ধরে রাখা হয় না; সিট খালি হলে নোটিশ পাওয়ার ১৫ মিনিটের মধ্যে বুক করতে হবে।"
-            : "Seats are not held on the waitlist; you must book within 15 minutes of notification."}
-        </span>
+      {/* A10-304: Warm Editorial No-Hold Notice */}
+      <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950">
+        {locale === "bn"
+          ? "সতর্কতা: ওয়েটলিস্টে সিট ধরে রাখা হয় না — নোটিশ পাওয়ার ১৫ মিনিটের মধ্যে বুক না করলে পরের জন সুযোগ পাবেন।"
+          : "Notice: Seats are not held on the waitlist — book within 15 minutes of notification or the offer passes to the next rider."}
       </div>
 
       {entries.length > 0 && (
@@ -135,12 +159,24 @@ export const WaitlistPanel = React.memo(function WaitlistPanel() {
         </div>
       )}
 
-      {fallbackText && (
-        <div className="rounded-xl border border-dashed border-slate-200 px-3 py-2 text-[11px] text-slate-500 flex items-center gap-2">
-          <TrainFront className="h-3.5 w-3.5 shrink-0" />
-          <span>{fallbackText}</span>
+      {/* A10-407: Transit Route Badge Strip (Bus / Metro Rail without guarantee) */}
+      <div className="space-y-2 pt-1">
+        <div className="flex flex-wrap gap-2 text-xs">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-amber-900 font-medium">
+            <Bus className="h-3.5 w-3.5" />
+            {locale === "bn" ? "বাস বিবেচনা করুন" : "Consider Bus"}
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 border border-sky-200 px-3 py-1 text-sky-900 font-medium">
+            <TrainFront className="h-3.5 w-3.5" />
+            {locale === "bn" ? "মেট্রোরেল (নিশ্চয়তা ছাড়া)" : "Metro Rail (No Guarantee)"}
+          </span>
         </div>
-      )}
+        {fallbackText && (
+          <div className="rounded-xl border border-dashed border-slate-200 px-3 py-2 text-[11px] text-slate-500">
+            {fallbackText}
+          </div>
+        )}
+      </div>
     </motion.section>
   );
 });

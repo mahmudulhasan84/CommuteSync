@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { CarFront, CalendarPlus, ShieldAlert, CheckCircle2, Sparkles } from "lucide-react";
+import { CarFront, CalendarPlus, ShieldAlert, CheckCircle2, Sparkles, Lock, UserCheck, UserX } from "lucide-react";
 import {
   DEFAULT_ACTIVE_WEEKDAYS,
   computeMaxTripCostPoisha,
@@ -203,7 +203,7 @@ export const HostRideManager = React.memo(function HostRideManager() {
               {locale === "bn" ? "গাড়ি নিবন্ধন (A-02)" : "Register Vehicle (A-02)"}
             </h3>
             <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-              <Sparkles className="h-2.5 w-2.5" /> R-050
+              <Sparkles className="h-2.5 w-2.5" /> A2-101 · A2-210 · A2-301 · A2-403
             </span>
           </div>
 
@@ -369,6 +369,22 @@ export const HostRideManager = React.memo(function HostRideManager() {
             ))}
           </div>
 
+          {/* A2-210 Bento Template Summary */}
+          <div className="grid grid-cols-4 gap-2 text-[11px] text-center">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 font-semibold truncate">
+              {routes.find((r) => r.id === selectedRouteId)?.code ?? "Route"}
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 font-semibold">
+              {departTime}
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-1.5 font-semibold">
+              {seats} {locale === "bn" ? "আসন" : "Seats"}
+            </div>
+            <div className="rounded-lg border border-teal-200 bg-teal-50/50 p-1.5 font-bold text-teal-800">
+              ৳{costTaka}
+            </div>
+          </div>
+
           <div className="flex items-center justify-between text-xs pt-1">
             <span className="text-slate-500">
               {maxLimitPoisha !== null &&
@@ -387,136 +403,248 @@ export const HostRideManager = React.memo(function HostRideManager() {
         </form>
       </div>
 
-      {/* My Rides */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-slate-900 mb-3">
-          {locale === "bn" ? "আমার রাইড (আগামী ৭ দিন)" : "My Rides (Next 7 Days)"}
-        </h3>
+      {/* My Rides (A2-301 7-Day Strip + A2-403 Protected Split) */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-slate-900">
+            {locale === "bn" ? "আমার রাইড (আগামী ৭ দিন)" : "My Rides (Next 7 Days)"}
+          </h3>
+          <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-semibold text-teal-800">
+            A-05 · A5-101 · A5-201 · A5-309 · A5-401
+          </span>
+        </div>
+
+        {/* A2-301 7-Day Calendar Strip */}
+        <div className="grid grid-cols-7 gap-1.5 text-center text-[11px]">
+          {DAY_LABELS.map((d) => {
+            const isActive = days.includes(d.id);
+            const isFri = d.id === 5;
+            return (
+              <div
+                key={d.id}
+                className={`rounded-lg border p-2 ${
+                  isActive
+                    ? "bg-teal-50 border-teal-300 font-bold text-teal-900"
+                    : "bg-slate-50 border-slate-200 text-slate-400"
+                }`}
+              >
+                <div>{locale === "bn" ? d.bn : d.en}</div>
+                <div className="text-[10px]">
+                  {isActive ? "Active" : isFri ? "Holiday" : "Off"}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* A2-403 Split: Regenerated vs Protected */}
+        {rides.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
+              <div className="font-bold text-emerald-900">
+                {locale === "bn"
+                  ? `বুকিং-মুক্ত রাইড (${rides.filter((r) => !(r.bookings && r.bookings.length > 0)).length})`
+                  : `Unbooked Rides (${rides.filter((r) => !(r.bookings && r.bookings.length > 0)).length})`}
+              </div>
+              <div className="text-[11px] text-emerald-800">
+                {locale === "bn" ? "টেমপ্লেট এডিটে অটো-আপডেট হবে" : "Auto-regenerated on template edit"}
+              </div>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-3">
+              <div className="font-bold text-amber-900">
+                {locale === "bn"
+                  ? `বুকিং-যুক্ত রাইড (${rides.filter((r) => (r.bookings?.length ?? 0) > 0).length})`
+                  : `Booked Rides (${rides.filter((r) => (r.bookings?.length ?? 0) > 0).length})`}
+              </div>
+              <div className="text-[11px] text-amber-800">
+                {locale === "bn" ? "সুরক্ষিত (হোস্টকে জানানো হবে)" : "Protected (Host notified before change)"}
+              </div>
+            </div>
+          </div>
+        )}
+        {/* A5-309: Warm Editorial 12h Reminder Card (Zero Auto-Charge) */}
+        <div className="rounded-xl border border-amber-300 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950">
+          {locale === "bn"
+            ? "অনুগ্রহ করে আপনার রাইডটি 'রাইড শেষ' করুন — অটো-চার্জ করা হবে না। হোস্ট রাইড বাতিল করলে কোনো লেজার এন্ট্রি তৈরি হয় না।"
+            : "Please mark your ride as 'End Ride' — no auto-charge will be applied. Host cancellation creates 0 ledger entries."}
+        </div>
+
         {rides.length === 0 ? (
           <p className="text-xs text-slate-500">
             {locale === "bn" ? "এখনো কোনো রাইড তৈরি হয়নি।" : "No generated rides yet."}
           </p>
         ) : (
           <div className="divide-y divide-slate-100 text-xs">
-            {rides.map((r) => (
-              <div key={r.id} className="py-2.5 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span className="font-medium text-slate-900">
-                      {locale === "bn" ? r.route.nameBn : r.route.nameEn}
-                    </span>
-                    <span className="ml-2 text-slate-500">
-                      {new Date(r.departureAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-slate-600">{r.segments.length} segments</span>
-                    <span className="font-medium text-teal-700">
-                      {formatPoishaBDT(r.costPoisha, locale)}
-                    </span>
-                    {r.status === "SCHEDULED" && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setErrorMsg(null);
-                          setSuccessMsg(null);
-                          const attendance: Record<string, "BOARDED" | "NO_SHOW"> = {};
-                          for (const b of r.bookings ?? []) {
-                            attendance[b.id] = attendanceMap[b.id] ?? "BOARDED";
-                          }
-                          const res = await fetch(`/api/rides/${r.id}/complete`, {
-                            method: "POST",
-                            headers: {
-                              "content-type": "application/json",
-                              "x-user-email": "tanvir@bracbank.com",
-                            },
-                            body: JSON.stringify({ attendance }),
-                          });
-                          const data = await res.json();
-                          if (!res.ok) {
-                            setErrorMsg(data.error?.message ?? "রাইড শেষ করা যায়নি।");
-                            return;
-                          }
-                          setSuccessMsg(
-                            locale === "bn"
-                              ? "রাইড শেষ হয়েছে এবং লেজার হিসাব কিউ করা হয়েছে।"
-                              : "Ride completed and settlement queued."
-                          );
-                          await loadData();
-                        }}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
-                      >
-                        {locale === "bn" ? "রাইড শেষ" : "End Ride"}
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {r.status === "SCHEDULED" && (r.bookings?.length ?? 0) > 0 && (
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
-                    {/* L-002 Left: Explicit উঠেছেন / আসেননি Pill Toggles */}
-                    <div className="md:col-span-7 space-y-1.5">
-                      {r.bookings!.map((b) => {
-                        const val = attendanceMap[b.id] ?? "BOARDED";
-                        return (
-                          <div
-                            key={b.id}
-                            className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
-                          >
-                            <span className="font-semibold text-slate-800">{b.passenger.name}</span>
-                            <div className="flex items-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setAttendanceMap((prev) => ({ ...prev, [b.id]: "BOARDED" }))
-                                }
-                                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition ${
-                                  val === "BOARDED"
-                                    ? "bg-emerald-600 text-white border-emerald-600"
-                                    : "bg-white text-slate-700 border-slate-300"
-                                }`}
-                              >
-                                {locale === "bn" ? "উঠেছেন" : "Boarded"}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setAttendanceMap((prev) => ({ ...prev, [b.id]: "NO_SHOW" }))
-                                }
-                                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition ${
-                                  val === "NO_SHOW"
-                                    ? "bg-rose-600 text-white border-rose-600"
-                                    : "bg-white text-slate-700 border-slate-300"
-                                }`}
-                              >
-                                {locale === "bn" ? "আসেননি" : "No-Show"}
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+            {rides.map((r) => {
+              const rideBookings = r.bookings ?? [];
+              const allMarked =
+                rideBookings.length === 0 ||
+                rideBookings.every((b) => attendanceMap[b.id] === "BOARDED" || attendanceMap[b.id] === "NO_SHOW");
+              const boardedCount = rideBookings.filter((b) => attendanceMap[b.id] === "BOARDED").length;
+              const noShowCount = rideBookings.filter((b) => attendanceMap[b.id] === "NO_SHOW").length;
+              const participantUnits = Math.max(2, boardedCount + 1);
+              const perSharePoisha = Math.round(r.costPoisha / participantUnits);
+              const boardedSharesPoisha = boardedCount * perSharePoisha;
+              const rawNoShowPoisha = Math.round(noShowCount * (r.costPoisha / Math.max(2, rideBookings.length + 1)) * 0.5);
+              const maxHostRemainPoisha = Math.max(0, r.costPoisha - boardedSharesPoisha);
+              const noShowFeePoisha = Math.min(rawNoShowPoisha, maxHostRemainPoisha);
+              const hostNetCreditPoisha = boardedSharesPoisha + noShowFeePoisha;
 
-                    {/* L-002 Right: Live Settlement Receipt Preview */}
-                    <div className="md:col-span-5 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 divide-y divide-dashed divide-slate-200 font-mono text-[11px]">
-                      <div className="px-3 py-1.5 flex justify-between font-bold text-slate-800">
-                        <span>SETTLEMENT RECEIPT</span>
-                        <span>{formatPoishaBDT(r.costPoisha, locale)}</span>
-                      </div>
-                      <div className="px-3 py-1.5 flex justify-between text-slate-600">
-                        <span>Boarded Riders</span>
-                        <span>{r.bookings!.filter((b) => (attendanceMap[b.id] ?? "BOARDED") === "BOARDED").length}</span>
-                      </div>
-                      <div className="px-3 py-1.5 flex justify-between text-amber-700">
-                        <span>No-Show (50% Fee)</span>
-                        <span>{r.bookings!.filter((b) => attendanceMap[b.id] === "NO_SHOW").length}</span>
-                      </div>
+              return (
+                <div key={r.id} className="py-2.5 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="font-medium text-slate-900">
+                        {locale === "bn" ? r.route.nameBn : r.route.nameEn}
+                      </span>
+                      <span className="ml-2 text-slate-500">
+                        {new Date(r.departureAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-slate-600">{r.segments.length} segments</span>
+                      <span className="font-medium text-teal-700">
+                        {formatPoishaBDT(r.costPoisha, locale)}
+                      </span>
+                      {r.status === "SCHEDULED" && (
+                        <button
+                          type="button"
+                          disabled={!allMarked}
+                          title={
+                            !allMarked
+                              ? locale === "bn"
+                                ? "রাইড শেষ করতে সব যাত্রীর উপস্থিতি চিহ্নিত করুন"
+                                : "Mark every accepted rider before ending ride"
+                              : undefined
+                          }
+                          onClick={async () => {
+                            setErrorMsg(null);
+                            setSuccessMsg(null);
+                            const attendance: Record<string, "BOARDED" | "NO_SHOW"> = {};
+                            for (const b of rideBookings) {
+                              attendance[b.id] = attendanceMap[b.id] ?? "BOARDED";
+                            }
+                            const res = await fetch(`/api/rides/${r.id}/complete`, {
+                              method: "POST",
+                              headers: {
+                                "content-type": "application/json",
+                                "x-user-email": "tanvir@bracbank.com",
+                              },
+                              body: JSON.stringify({ attendance }),
+                            });
+                            const data = await res.json();
+                            if (!res.ok) {
+                              setErrorMsg(data.error?.message ?? "রাইড শেষ করা যায়নি।");
+                              return;
+                            }
+                            setSuccessMsg(
+                              locale === "bn"
+                                ? "রাইড শেষ হয়েছে এবং লেজার হিসাব কিউ করা হয়েছে।"
+                                : "Ride completed and settlement queued."
+                            );
+                            await loadData();
+                          }}
+                          className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                            allMarked
+                              ? "border-teal-600 bg-teal-600 text-white hover:bg-teal-700"
+                              : "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
+                          }`}
+                        >
+                          {locale === "bn" ? "রাইড শেষ" : "End Ride"}
+                        </button>
+                      )}
                     </div>
                   </div>
-                )}
-              </div>
-            ))}
+                  {r.status === "SCHEDULED" && rideBookings.length > 0 && (
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
+                      {/* A5-101 Left: Explicit উঠেছেন / আসেননি Pill Toggles */}
+                      <div className="md:col-span-7 space-y-1.5">
+                        {rideBookings.map((b) => {
+                          const val = attendanceMap[b.id];
+                          return (
+                            <div
+                              key={b.id}
+                              className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <span className="font-semibold text-slate-800">{b.passenger.name}</span>
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setAttendanceMap((prev) => ({ ...prev, [b.id]: "BOARDED" }))
+                                  }
+                                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition ${
+                                    val === "BOARDED"
+                                      ? "bg-emerald-600 text-white border-emerald-600"
+                                      : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                                  }`}
+                                >
+                                  <UserCheck className="h-3 w-3" />
+                                  {locale === "bn" ? "উঠেছেন" : "Boarded"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setAttendanceMap((prev) => ({ ...prev, [b.id]: "NO_SHOW" }))
+                                  }
+                                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold border transition ${
+                                    val === "NO_SHOW"
+                                      ? "bg-rose-600 text-white border-rose-600"
+                                      : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                                  }`}
+                                >
+                                  <UserX className="h-3 w-3" />
+                                  {locale === "bn" ? "আসেননি" : "No-Show"}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                        {!allMarked && (
+                          <p className="text-[11px] text-amber-700">
+                            {locale === "bn"
+                              ? "সব যাত্রীর উপস্থিতি চিহ্নিত করলে 'রাইড শেষ' বাটন চালু হবে।"
+                              : "Mark every accepted rider to unlock End Ride."}
+                          </p>
+                        )}
+                      </div>
+
+                      {/* A5-201 Right: Live Settlement Receipt */}
+                      <div className="md:col-span-5 rounded-xl border border-dashed border-slate-300 bg-slate-50/80 divide-y divide-dashed divide-slate-200 font-mono text-[11px]">
+                        <div className="px-3 py-1.5 flex justify-between font-bold text-slate-800">
+                          <span>SETTLEMENT RECEIPT</span>
+                          <span>{formatPoishaBDT(r.costPoisha, locale)}</span>
+                        </div>
+                        <div className="px-3 py-1.5 flex justify-between text-slate-600">
+                          <span>Boarded Shares ({boardedCount})</span>
+                          <span>{formatPoishaBDT(boardedSharesPoisha, locale)}</span>
+                        </div>
+                        <div className="px-3 py-1.5 flex justify-between text-amber-700">
+                          <span>50% No-Show Fee ({noShowCount})</span>
+                          <span>{formatPoishaBDT(noShowFeePoisha, locale)}</span>
+                        </div>
+                        <div className="px-3 py-1.5 flex justify-between font-bold text-emerald-700">
+                          <span>Host Net Credit</span>
+                          <span>+{formatPoishaBDT(hostNetCreditPoisha, locale)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
+
+        {/* A5-401: Immutable Lock + Moderator Adjustment Banner */}
+        <div className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-slate-700 flex items-center gap-2.5">
+          <Lock className="h-4 w-4 shrink-0 text-emerald-700" />
+          <span>
+            {locale === "bn"
+              ? "অপরিবর্তনীয় লেজার: এন্ট্রি মোছা বা এডিট করা যায় না; ভুল হলে মডারেটর কারণসহ ADJUSTMENT দেবেন।"
+              : "Immutable Ledger: Entries cannot be edited or deleted; if needed, a Moderator issues an ADJUSTMENT with a reason."}
+          </span>
+        </div>
       </div>
     </motion.section>
   );

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Calculator } from "lucide-react";
+import { Calculator, Sparkles } from "lucide-react";
 import {
   formatPoishaBDT,
   quoteMaxShare,
@@ -41,14 +41,10 @@ export const CostQuoteCard = React.memo(function CostQuoteCard() {
     [tripCostPoisha, segments]
   );
 
-  const hostTaka = Math.round(exampleSplit.hostShare / 100);
-  const fullTaka = Math.round((exampleSplit.shares[0]?.amountPoisha ?? 0) / 100);
-  const partTaka = Math.round((exampleSplit.shares[1]?.amountPoisha ?? 0) / 100);
-  const totalTaka = Math.max(1, hostTaka + fullTaka + partTaka);
-
-  const hostPct = Math.round((hostTaka / totalTaka) * 100);
-  const fullPct = Math.round((fullTaka / totalTaka) * 100);
-  const partPct = Math.max(0, 100 - hostPct - fullPct);
+  const hostPoisha = exampleSplit.hostShare;
+  const r1Poisha = exampleSplit.shares[0]?.amountPoisha ?? 0;
+  const r2Poisha = exampleSplit.shares[1]?.amountPoisha ?? 0;
+  const minEstPoisha = Math.round(maxShare * 0.6);
 
   return (
     <motion.section
@@ -58,11 +54,14 @@ export const CostQuoteCard = React.memo(function CostQuoteCard() {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
+          <h3 className="text-base font-semibold text-slate-900 flex flex-wrap items-center gap-2">
             <Calculator className="h-4 w-4 text-teal-700" />
             {locale === "bn"
               ? "বুকিংয়ের আগে সর্বোচ্চ ভাগের হিসাব (A-04)"
               : "Pre-Booking Max Share Estimator (A-04)"}
+            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+              <Sparkles className="h-2.5 w-2.5" /> A4-108 · A4-202 · A4-305
+            </span>
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {locale === "bn"
@@ -77,82 +76,112 @@ export const CostQuoteCard = React.memo(function CostQuoteCard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        <div className="md:col-span-6 space-y-2.5 text-xs">
-          <label className="block">
-            <span className="text-slate-600">
-              {locale === "bn" ? "মোট রাইড খরচ (৳):" : "Total Trip Cost (৳):"}
-            </span>
-            <input
-              type="number"
-              min={50}
-              max={5000}
-              value={tripCostTaka}
-              onChange={(e) => setTripCostTaka(Math.max(0, Number(e.target.value)))}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
-            />
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              value={fromSeq}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                setFromSeq(v);
-                if (toSeq <= v) setToSeq(v + 1);
-              }}
-              className="rounded-xl border border-slate-200 px-3 py-2"
-            >
-              <option value={0}>{locale === "bn" ? "শুরু: অংশ ০ (৪ কিমি)" : "From: Seg 0 (4km)"}</option>
-              <option value={1}>{locale === "bn" ? "শুরু: অংশ ১ (৬ কিমি)" : "From: Seg 1 (6km)"}</option>
-            </select>
-            <select
-              value={toSeq}
-              onChange={(e) => setToSeq(Number(e.target.value))}
-              className="rounded-xl border border-slate-200 px-3 py-2"
-            >
-              {fromSeq < 1 && <option value={1}>{locale === "bn" ? "নামা: ১ম অংশ শেষ" : "To: End Seg 0"}</option>}
-              <option value={2}>{locale === "bn" ? "নামা: গন্তব্য (মোট ১০ কিমি)" : "To: End (10km)"}</option>
-            </select>
-          </div>
-        </div>
-
-        {/* C-011 SVG Donut Share Ring */}
-        <div className="md:col-span-6 flex flex-wrap items-center justify-center gap-5 py-1">
-          <div
-            className="h-28 w-28 rounded-full flex items-center justify-center shadow-inner"
-            style={{
-              background: `conic-gradient(#0f766e 0% ${hostPct}%, #0284c7 ${hostPct}% ${
-                hostPct + fullPct
-              }%, #f59e0b ${hostPct + fullPct}% 100%)`,
+      {/* Interactive Inputs */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+        <label className="block">
+          <span className="text-slate-600">
+            {locale === "bn" ? "মোট রাইড খরচ (৳):" : "Total Trip Cost (৳):"}
+          </span>
+          <input
+            type="number"
+            min={50}
+            max={5000}
+            value={tripCostTaka}
+            onChange={(e) => setTripCostTaka(Math.max(0, Number(e.target.value)))}
+            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
+          />
+        </label>
+        <label className="block">
+          <span className="text-slate-600">
+            {locale === "bn" ? "শুরুর অংশ:" : "From Segment:"}
+          </span>
+          <select
+            value={fromSeq}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setFromSeq(v);
+              if (toSeq <= v) setToSeq(v + 1);
             }}
+            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
           >
-            <div className="h-16 w-16 rounded-full bg-white flex flex-col items-center justify-center text-xs font-bold text-slate-900 shadow-sm">
-              <span>{formatPoishaBDT(tripCostPoisha, locale)}</span>
-            </div>
-          </div>
+            <option value={0}>{locale === "bn" ? "শুরু: অংশ ০ (৪ কিমি)" : "From: Seg 0 (4km)"}</option>
+            <option value={1}>{locale === "bn" ? "শুরু: অংশ ১ (৬ কিমি)" : "From: Seg 1 (6km)"}</option>
+          </select>
+        </label>
+        <label className="block">
+          <span className="text-slate-600">
+            {locale === "bn" ? "নামার অংশ:" : "To Segment:"}
+          </span>
+          <select
+            value={toSeq}
+            onChange={(e) => setToSeq(Number(e.target.value))}
+            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2"
+          >
+            {fromSeq < 1 && <option value={1}>{locale === "bn" ? "নামা: ১ম অংশ শেষ" : "To: End Seg 0"}</option>}
+            <option value={2}>{locale === "bn" ? "নামা: গন্তব্য (মোট ১০ কিমি)" : "To: End (10km)"}</option>
+          </select>
+        </label>
+      </div>
 
-          <div className="space-y-1.5 text-xs text-slate-700">
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-teal-700" />
-              <span>
-                {locale === "bn" ? "হোস্ট:" : "Host:"} <b>{formatPoishaBDT(exampleSplit.hostShare, locale)}</b> ({hostPct}%)
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-sky-600" />
-              <span>
-                {locale === "bn" ? "পুরো পথ:" : "Full Rider:"} <b>{formatPoishaBDT(exampleSplit.shares[0]?.amountPoisha ?? 0, locale)}</b> ({fullPct}%)
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-              <span>
-                {locale === "bn" ? "২য় অংশ:" : "2nd Seg Rider:"} <b>{formatPoishaBDT(exampleSplit.shares[1]?.amountPoisha ?? 0, locale)}</b> ({partPct}%)
-              </span>
-            </div>
-          </div>
+      {/* A4-108 Ticket-Stub Share Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div className="rounded-r-xl border border-slate-200 border-l-4 border-l-teal-700 p-3">
+          <div className="font-bold text-slate-900">{locale === "bn" ? "হোস্ট (Host)" : "Host"}</div>
+          <div className="text-sm font-semibold text-teal-800 mt-0.5">{formatPoishaBDT(hostPoisha, locale)}</div>
+        </div>
+        <div className="rounded-r-xl border border-slate-200 border-l-4 border-l-sky-600 p-3">
+          <div className="font-bold text-slate-900">{locale === "bn" ? "যাত্রী ১ (পুরো পথ)" : "Rider 1 (Full)"}</div>
+          <div className="text-sm font-semibold text-sky-700 mt-0.5">{formatPoishaBDT(r1Poisha, locale)}</div>
+        </div>
+        <div className="rounded-r-xl border border-slate-200 border-l-4 border-l-amber-500 p-3">
+          <div className="font-bold text-slate-900">{locale === "bn" ? "যাত্রী ২ (২য় অংশ)" : "Rider 2 (2nd Seg)"}</div>
+          <div className="text-sm font-semibold text-amber-700 mt-0.5">{formatPoishaBDT(r2Poisha, locale)}</div>
         </div>
       </div>
+
+      {/* A4-202 Actual vs Max-Share Range */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-slate-700">
+          {locale === "bn" ? "সম্ভাব্য ভাগ:" : "Estimated:"}{" "}
+          <b>{formatPoishaBDT(minEstPoisha, locale)} – {formatPoishaBDT(maxShare, locale)}</b>
+        </span>
+        <span className="font-bold text-teal-800">
+          {locale === "bn" ? "সর্বোচ্চ গ্যারান্টি:" : "Max Guaranteed:"} {formatPoishaBDT(maxShare, locale)}
+        </span>
+      </div>
+
+      {/* A4-305 Pro Reconciliation Table */}
+      <table className="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+        <thead className="bg-slate-100 text-slate-700">
+          <tr>
+            <th className="p-2">{locale === "bn" ? "অংশগ্রহণকারী" : "Role"}</th>
+            <th className="p-2">{locale === "bn" ? "ভাগ (৳)" : "Share"}</th>
+            <th className="p-2 text-right">{locale === "bn" ? "পয়সা (Exact)" : "Poisha"}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          <tr>
+            <td className="p-2 font-medium">Host</td>
+            <td className="p-2">{formatPoishaBDT(hostPoisha, locale)}</td>
+            <td className="p-2 text-right font-mono">{hostPoisha}</td>
+          </tr>
+          <tr>
+            <td className="p-2 font-medium">Rider 1 (0→2)</td>
+            <td className="p-2">{formatPoishaBDT(r1Poisha, locale)}</td>
+            <td className="p-2 text-right font-mono">{r1Poisha}</td>
+          </tr>
+          <tr>
+            <td className="p-2 font-medium">Rider 2 (1→2)</td>
+            <td className="p-2">{formatPoishaBDT(r2Poisha, locale)}</td>
+            <td className="p-2 text-right font-mono">{r2Poisha}</td>
+          </tr>
+          <tr className="bg-emerald-50/50 font-bold text-emerald-900">
+            <td className="p-2">{locale === "bn" ? "মোট (নির্ভুল যোগফল ✓)" : "Total (Exact Sum ✓)"}</td>
+            <td className="p-2">{formatPoishaBDT(hostPoisha + r1Poisha + r2Poisha, locale)}</td>
+            <td className="p-2 text-right font-mono">{hostPoisha + r1Poisha + r2Poisha}</td>
+          </tr>
+        </tbody>
+      </table>
     </motion.section>
   );
 });

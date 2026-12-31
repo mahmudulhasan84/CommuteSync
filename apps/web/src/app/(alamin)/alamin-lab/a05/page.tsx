@@ -4,37 +4,51 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronLeft, ChevronRight, Lock, Search } from "lucide-react";
 import {
-  A05_CATEGORIES,
-  A05_VARIETIES,
-  type A05VarietyConfig,
-} from "@/features/alamin/explorer/a05-catalog";
-import { A05LivePreview } from "@/features/alamin/explorer/A05LivePreview";
+  A05_STEP_VARIETIES,
+  type A05StepVariety,
+} from "@/features/alamin/explorer/a05-steps-catalog";
+import { A05StepsPreview } from "@/features/alamin/explorer/A05StepsPreview";
+
+const STEPS = [
+  { id: 1 as const, label: "ধাপ ১: রাইড শেষ ও উপস্থিতি" },
+  { id: 2 as const, label: "ধাপ ২: settle ও ৫০% ফি ক্যাপ" },
+  { id: 3 as const, label: "ধাপ ৩: ১২-ঘণ্টা রিমাইন্ডার ও বাতিল" },
+  { id: 4 as const, label: "ধাপ ৪: ইমিউটেবল লেজার ও অ্যাডজাস্টমেন্ট" },
+];
 
 export default function A05ExplorerPage() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4>(1);
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState<A05VarietyConfig>(A05_VARIETIES[0]);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [active, setActive] = useState<A05StepVariety>(A05_STEP_VARIETIES[0]);
+  const [pickedByStep, setPickedByStep] = useState<Record<number, string>>({});
   const railRef = useRef<HTMLDivElement | null>(null);
 
+  const stepConfig = STEPS.find((s) => s.id === activeStep) ?? STEPS[0];
+
   const filtered = useMemo(() => {
+    const stepItems = A05_STEP_VARIETIES.filter((v) => v.step === activeStep);
     const q = query.trim().toLowerCase();
-    return A05_VARIETIES.filter((v) => {
-      if (selectedCategory !== "ALL" && v.category !== selectedCategory) return false;
-      if (!q) return true;
-      return (
+    if (!q) return stepItems;
+    return stepItems.filter(
+      (v) =>
         v.code.toLowerCase().includes(q) ||
         v.name.toLowerCase().includes(q) ||
         v.nameBn.includes(query) ||
-        v.stack.toLowerCase().includes(q)
-      );
-    });
-  }, [selectedCategory, query]);
+        v.pattern.toLowerCase().includes(q)
+    );
+  }, [activeStep, query]);
 
   const activeIdx = useMemo(
     () => Math.max(0, filtered.findIndex((item) => item.id === active.id)),
     [filtered, active.id]
   );
+
+  const selectStep = (stepId: 1 | 2 | 3 | 4) => {
+    setActiveStep(stepId);
+    setQuery("");
+    const first = A05_STEP_VARIETIES.find((v) => v.step === stepId);
+    if (first) setActive(first);
+  };
 
   const stepOption = (dir: -1 | 1) => {
     if (filtered.length === 0) return;
@@ -69,58 +83,44 @@ export default function A05ExplorerPage() {
             </Link>
             <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               <Lock className="h-5 w-5 text-teal-700" />
-              A-05 Visual Explorer ({activeIdx + 1}/{filtered.length}) — ৫০টি প্রফেশনাল ট্রিপ শেষ ও লেজার ডিজাইন
+              A-05 {stepConfig.label} ({activeIdx + 1}/{filtered.length})
             </h1>
           </div>
-          {picked && (
-            <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-800">
-              Selected: {picked}
-            </div>
-          )}
+
+          <div className="flex flex-wrap gap-1.5">
+            {STEPS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => selectStep(s.id)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold border transition ${
+                  activeStep === s.id
+                    ? "bg-teal-700 text-white border-teal-700"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                {s.label}
+                {pickedByStep[s.id] ? ` (${pickedByStep[s.id]})` : ""}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <A05LivePreview
+        <A05StepsPreview
           variety={active}
-          onSelect={(v) => setPicked(`${v.code} (${v.name})`)}
+          onSelect={(v) => setPickedByStep((prev) => ({ ...prev, [activeStep]: v.code }))}
         />
 
         <div className="rounded-2xl border border-slate-200 bg-white p-3.5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <div className="relative w-56">
-                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-2" />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search 50 A-05 designs..."
-                  className="w-full rounded-lg border border-slate-200 pl-8 pr-2.5 py-1 text-xs"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("ALL")}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
-                  selectedCategory === "ALL"
-                    ? "bg-slate-900 text-white border-slate-900"
-                    : "bg-slate-50 text-slate-700 border-slate-200"
-                }`}
-              >
-                All ({A05_VARIETIES.length})
-              </button>
-              {A05_CATEGORIES.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
-                    selectedCategory === cat
-                      ? "bg-teal-700 text-white border-teal-700"
-                      : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+            <div className="relative w-64">
+              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-2" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`Search ${stepConfig.label}...`}
+                className="w-full rounded-lg border border-slate-200 pl-8 pr-2.5 py-1 text-xs"
+              />
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -169,7 +169,7 @@ export default function A05ExplorerPage() {
                   <div className="flex items-center justify-between gap-1 mb-0.5">
                     <span className="text-[11px] font-bold text-teal-800">{item.code}</span>
                     <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 truncate">
-                      {item.layoutMode}
+                      {item.pattern}
                     </span>
                   </div>
                   <div className="text-xs font-semibold text-slate-900 truncate">{item.nameBn}</div>
