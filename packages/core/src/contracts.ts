@@ -66,6 +66,9 @@ export interface CrossModuleContracts {
   getReliabilityBonus: (userId: string) => Promise<number>;
 }
 
+const getEnv = (): Record<string, string | undefined> =>
+  (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+
 /**
  * Safe default stubs so local builds pass before both sides replace their own handler.
  */
@@ -77,7 +80,7 @@ export const defaultStubs: CrossModuleContracts = {
     return false;
   },
   async sendNotification(payload) {
-    if (process.env.NODE_ENV !== "production") {
+    if (getEnv().NODE_ENV !== "production") {
       console.info("[stub:sendNotification]", payload.type, payload.userId);
     }
   },
@@ -94,8 +97,9 @@ export const defaultStubs: CrossModuleContracts = {
  * Skips quietly if WORKER_WAKE_URL is not configured locally.
  */
 export async function wakeWorker(payload: WorkerWakePayload): Promise<{ queued: boolean; skipped?: boolean }> {
-  const wakeUrl = process.env.WORKER_WAKE_URL;
-  const secret = process.env.WORKER_SECRET;
+  const env = getEnv();
+  const wakeUrl = env.WORKER_WAKE_URL;
+  const secret = env.WORKER_SECRET;
   if (!wakeUrl || !secret) {
     return { queued: false, skipped: true };
   }
