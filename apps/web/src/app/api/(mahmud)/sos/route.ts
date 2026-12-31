@@ -51,7 +51,10 @@ export async function POST(req: Request) {
     }
 
     const locationText =
-      typeof body.lat === "number" && typeof body.lng === "number"
+      typeof body.lat === "number" &&
+      typeof body.lng === "number" &&
+      Number.isFinite(body.lat) &&
+      Number.isFinite(body.lng)
         ? `${body.lat.toFixed(6)},${body.lng.toFixed(6)}`
         : null;
 
@@ -74,11 +77,12 @@ export async function POST(req: Request) {
           },
         });
 
-    // Notify same-institution moderators (H-12)
+    // Notify active same-institution moderators (H-12)
     const moderators = await prisma.membership.findMany({
       where: {
         institutionId: ctx.institutionId,
         role: "MODERATOR",
+        user: { status: { not: "SUSPENDED" } },
       },
       include: { user: { select: { id: true, email: true } } },
     });

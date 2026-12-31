@@ -123,6 +123,20 @@ export default function HostDashboardPage() {
     }
   };
 
+  const todayDhaka = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+  }).format(new Date());
+  const activeRideId =
+    requests.find((r) => {
+      if (r.ride.status !== "SCHEDULED" && r.ride.status !== "IN_PROGRESS") {
+        return false;
+      }
+      const rideDay = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Dhaka",
+      }).format(new Date(r.ride.departureAt));
+      return rideDay === todayDhaka;
+    })?.rideId ?? null;
+
   return (
     <DashboardShell
       title={locale === "en" ? "Ride host console" : "রাইড হোস্ট কনসোল"}
@@ -345,7 +359,7 @@ export default function HostDashboardPage() {
         </section>
       </div>
 
-      <MahmudHostSlot />
+      <MahmudHostSlot activeRideId={activeRideId} />
       <AlaminHostSlot />
     </DashboardShell>
   );

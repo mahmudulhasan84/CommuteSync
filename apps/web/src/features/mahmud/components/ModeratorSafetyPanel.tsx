@@ -245,6 +245,7 @@ export function ModeratorSafetyPanel() {
         body: JSON.stringify({ action: suspendAction, reason }),
       });
       const data = (await res.json().catch(() => ({}))) as {
+        status?: "SUSPENDED" | "VERIFIED" | "PENDING";
         error?: { message?: string };
       };
       if (!res.ok) {
@@ -254,14 +255,15 @@ export function ModeratorSafetyPanel() {
         );
         return;
       }
+      const restoredStatus = data.status ?? "PENDING";
       setNotice(
         suspendAction === "SUSPEND"
           ? locale === "en"
             ? "User suspended and future bookings/rides cancelled."
             : "ব্যবহারকারীকে স্থগিত করা হয়েছে এবং ভবিষ্যতের বুকিং/রাইড বাতিল হয়েছে।"
           : locale === "en"
-          ? "User unsuspended and restored to VERIFIED."
-          : "ব্যবহারকারীর স্থগিতাদেশ প্রত্যাহার করা হয়েছে।"
+          ? `User unsuspended and restored to ${restoredStatus}.`
+          : `ব্যবহারকারীর স্থগিতাদেশ প্রত্যাহার করা হয়েছে (বর্তমান অবস্থা: ${restoredStatus})।`
       );
       setTargetUserId("");
       setSuspendReason("");

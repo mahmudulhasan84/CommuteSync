@@ -17,6 +17,15 @@ export function OfflineNotice() {
     sync();
     window.addEventListener("online", sync);
     window.addEventListener("offline", sync);
+
+    if (
+      process.env.NODE_ENV === "production" &&
+      typeof navigator !== "undefined" &&
+      "serviceWorker" in navigator
+    ) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
     return () => {
       window.removeEventListener("online", sync);
       window.removeEventListener("offline", sync);
