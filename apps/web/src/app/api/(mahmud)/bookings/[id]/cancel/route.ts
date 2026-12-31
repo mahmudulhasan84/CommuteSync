@@ -21,6 +21,9 @@ export async function POST(
     if (!booking || booking.passengerId !== ctx.userId) {
       return jsonError(404, "NOT_FOUND", "বুকিংটি পাওয়া যায়নি।");
     }
+    if (booking.ride.status !== "SCHEDULED") {
+      return jsonError(409, "RIDE_NOT_SCHEDULED", "রাইডটি ইতিমধ্যে শুরু বা বাতিল হওয়ায় বুকিং বাতিল করা যাবে না।");
+    }
 
     const mappedStatus = booking.status === "PENDING" ? "REQUESTED" : booking.status;
     const outcome = getPassengerCancelOutcome({
@@ -52,7 +55,7 @@ export async function POST(
         throw new Error("ALREADY_CANCELLED");
       }
 
-      if (outcome.releaseSeats) {
+      if (outcome.releaseSeats && booking.ride.status === "SCHEDULED") {
         await tx.rideSegment.updateMany({
           where: {
             rideId: booking.rideId,

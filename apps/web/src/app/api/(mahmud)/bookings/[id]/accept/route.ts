@@ -6,6 +6,7 @@ import {
   jsonOk,
 } from "@/features/mahmud/lib";
 import { getAuthSecret, requireUser, extractErrorResponse } from "@/features/mahmud/lib/server/session";
+import { isBlockedDb } from "@/features/mahmud/lib/server/safety";
 import { createNotificationDb } from "@/features/mahmud/lib/server/notifications";
 
 export async function POST(
@@ -21,7 +22,7 @@ export async function POST(
       where: { id },
       include: {
         ride: true,
-        passenger: { select: { id: true, name: true, email: true } },
+        passenger: { select: { id: true, name: true, email: true, status: true } },
       },
     });
 
@@ -33,6 +34,12 @@ export async function POST(
     }
     if (booking.ride.status !== "SCHEDULED" || booking.ride.departureAt.getTime() <= now.getTime()) {
       return jsonError(409, "RIDE_UNAVAILABLE", "রাইডটি আর সক্রিয় নেই।");
+    }
+    if (booking.passenger.status !== "VERIFIED") {
+      return jsonError(409, "PASSENGER_NOT_VERIFIED", "যাত্রীর অ্যাকাউন্টটি বর্তমানে যাচাইকৃত নয়।");
+    }
+    if (await isBlockedDb(ctx.userId, booking.passenger.id)) {
+      return jsonError(404, "NOT_FOUND", "বুকিংটি পাওয়া যায়নি।");
     }
 
     const secret = getAuthSecret();
@@ -59,17 +66,19 @@ export async function POST(
         select: { id: true },
       });
 
-      if (segments.length > 0) {
-        const decremented = await tx.rideSegment.updateMany({
-          where: {
-            id: { in: segments.map((s) => s.id) },
-            seatsLeft: { gt: 0 },
-          },
-          data: { seatsLeft: { decrement: 1 } },
-        });
-        if (decremented.count < segments.length) {
-          throw new Error("NO_SEATS_LEFT");
-        }
+      if (segments.length === 0) {
+        throw new Error("NO_SEGMENTS");
+      }
+
+      const decremented = await tx.rideSegment.updateMany({
+        where: {
+          id: { in: segments.map((s) => s.id) },
+          seatsLeft: { gt: 0 },
+        },
+        data: { seatsLeft: { decrement: 1 } },
+      });
+      if (decremented.count < segments.length) {
+        throw new Error("NO_SEATS_LEFT");
       }
     });
 
@@ -90,6 +99,9 @@ export async function POST(
     }
     if (err instanceof Error && err.message === "NO_SEATS_LEFT") {
       return jsonError(409, "NO_SEATS_LEFT", "সিট আর নেই।");
+    }
+    if (err instanceof Error && err.message === "NO_SEGMENTS") {
+      return jsonError(409, "NO_SEGMENTS", "এই রাইডের সেগমেন্ট তথ্য পাওয়া যায়নি।");
     }
     return extractErrorResponse(err);
   }

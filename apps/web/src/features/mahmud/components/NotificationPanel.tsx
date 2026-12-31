@@ -73,6 +73,24 @@ export function NotificationPanel() {
     }
   };
 
+  const markAllRead = async () => {
+    try {
+      const res = await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markAll: true }),
+      });
+      if (res.ok) {
+        const nowIso = new Date().toISOString();
+        setItems((prev) =>
+          prev.map((row) => (row.readAt ? row : { ...row, readAt: nowIso }))
+        );
+      }
+    } catch {
+      // noop
+    }
+  };
+
   if (unauth) return null;
 
   return (
@@ -93,8 +111,19 @@ export function NotificationPanel() {
 
       {open && (
         <div className="absolute right-0 z-30 mt-2 w-80 overflow-hidden rounded-xl border border-line bg-surface shadow-lg">
-          <div className="border-b border-line px-3.5 py-2.5 text-xs font-bold text-ink">
-            {locale === "en" ? "Recent alerts" : "সাম্প্রতিক নোটিশ"}
+          <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5 text-xs">
+            <span className="font-bold text-ink">
+              {locale === "en" ? "Recent alerts" : "সাম্প্রতিক নোটিশ"}
+            </span>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={markAllRead}
+                className="font-semibold text-emerald-brand hover:underline cursor-pointer"
+              >
+                {locale === "en" ? "Mark all read" : "সব পড়া হয়েছে"}
+              </button>
+            )}
           </div>
           {items.length === 0 ? (
             <p className="p-4 text-xs text-ink-muted">

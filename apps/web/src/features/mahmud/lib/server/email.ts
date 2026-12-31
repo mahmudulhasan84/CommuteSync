@@ -4,9 +4,7 @@ import nodemailer from "nodemailer";
  * Transactional email helper (H-01, H-07).
  * Delivery priority:
  * 1. Gmail / SMTP via nodemailer (when SMTP_USER and SMTP_PASS are set)
- *    — sends real OTP emails to ANY recipient with zero custom domain needed.
- * 2. Resend HTTPS API (when RESEND_API_KEY is set)
- *    — best once a custom domain is verified.
+ * 2. Resend HTTPS API (when RESEND_API_KEY is set — also acts as fallback if SMTP fails)
  * 3. Safe local development fallback (NODE_ENV !== "production" only).
  *
  * NEVER logs OTP codes or credentials in production, and NEVER reports success if delivery failed.
@@ -52,11 +50,11 @@ export async function sendEmailSafe(input: {
         "[email:smtp_failed]",
         err instanceof Error ? err.message : "unknown_error"
       );
-      return { sent: false };
+      // Fall through to Resend fallback if configured
     }
   }
 
-  // 2. Resend HTTPS API
+  // 2. Resend HTTPS API (primary when no SMTP, fallback if SMTP fails)
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM || "CommuteSync <onboarding@resend.dev>";
 

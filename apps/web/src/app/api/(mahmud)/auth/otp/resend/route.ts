@@ -3,6 +3,7 @@ import {
   checkOtpSendAllowed,
   generateOtpCode,
   hashSecretCode,
+  isEmailDomainAllowed,
   OTP_TTL_MS,
   jsonError,
   jsonOk,
@@ -19,8 +20,9 @@ export async function POST(req: Request) {
     }
 
     const user = await prisma.user.findUnique({ where: { email }, include: { memberships: { include: { institution: true } } } });
-    if (!user) {
-      return jsonError(404, "USER_NOT_FOUND", "এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।");
+    // Prevent account enumeration: return generic OK if email does not exist
+    if (!user || user.status === "SUSPENDED") {
+      return jsonOk({ sent: true, message: "অ্যাকাউন্ট থাকলে নতুন OTP পাঠানো হয়েছে।" });
     }
 
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
@@ -45,9 +47,9 @@ export async function POST(req: Request) {
     const otp = generateOtpCode();
     const otpHash = hashSecretCode(otp, secret);
     const domain = user.memberships[0]?.institution?.domain ?? "";
-    const domainMatched = Boolean(domain) && email.endsWith(`@${domain.toLowerCase()}`);
+    const domainMatched = Boolean(domain) && isEmailDomainAllowed(email, [domain]);
 
-    await prisma.verification.create({
+    const createdVerification = await prisma.verification.create({
       data: {
         identifier: `otp:${email}`,
         value: JSON.stringify({
@@ -67,6 +69,8 @@ export async function POST(req: Request) {
     });
 
     if (!emailResult.sent) {
+      // Do not consume rate limit / cooldown if delivery failed
+      await prisma.verification.delete({ where: { id: createdVerification.id } }).catch(() => {});
       return jsonError(502, "EMAIL_FAILED", "OTP ইমেইল পাঠানো যায়নি। আবার চেষ্টা করো।");
     }
 

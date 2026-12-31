@@ -19,7 +19,16 @@ interface SosAlertRow {
   locationText: string | null;
   createdAt: string;
   user: { id: string; name: string; email: string };
-  ride: { id: string; departureAt: string; route: { code: string; nameEn: string } };
+  ride: { id: string; departureAt: string; route?: { code: string; nameEn: string } | null } | null;
+}
+
+interface ModUserRow {
+  id: string;
+  name: string;
+  email: string;
+  status: "PENDING" | "VERIFIED" | "SUSPENDED";
+  roles: string[];
+  idNumber: string | null;
 }
 
 interface ReportRow {
@@ -54,6 +63,8 @@ export function ModeratorSafetyPanel() {
   const [alerts, setAlerts] = useState<SosAlertRow[]>([]);
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [logs, setLogs] = useState<AuditLogRow[]>([]);
+  const [users, setUsers] = useState<ModUserRow[]>([]);
+  const [updatingSosId, setUpdatingSosId] = useState<string | null>(null);
 
   // Report resolution state
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -69,10 +80,11 @@ export function ModeratorSafetyPanel() {
     setLoading(true);
     setError(null);
     try {
-      const [sosRes, repRes, logRes] = await Promise.all([
+      const [sosRes, repRes, logRes, usrRes] = await Promise.all([
         fetch("/api/sos", { cache: "no-store" }),
         fetch("/api/mod/reports", { cache: "no-store" }),
         fetch("/api/mod/audit-logs", { cache: "no-store" }),
+        fetch("/api/mod/users", { cache: "no-store" }),
       ]);
 
       if (sosRes.status === 401 || sosRes.status === 403) {
@@ -100,6 +112,12 @@ export function ModeratorSafetyPanel() {
       } else {
         loadErrors.push(locale === "en" ? "audit logs" : "অডিট লগ");
       }
+      if (usrRes.ok) {
+        const d = (await usrRes.json()) as { users?: ModUserRow[] };
+        setUsers(d.users ?? []);
+      } else {
+        loadErrors.push(locale === "en" ? "users" : "সদস্য তালিকা");
+      }
       if (loadErrors.length > 0) {
         setError(
           locale === "en"
@@ -117,6 +135,46 @@ export function ModeratorSafetyPanel() {
   useEffect(() => {
     loadAll();
   }, [loadAll]);
+
+  const handleSosStatus = async (
+    alertId: string,
+    status: "ACKNOWLEDGED" | "RESOLVED"
+  ) => {
+    setUpdatingSosId(alertId);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/sos/${alertId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: { message?: string };
+      };
+      if (!res.ok) {
+        setError(
+          data.error?.message ||
+            (locale === "en" ? "Could not update SOS alert." : "SOS অ্যালার্ট আপডেট করা যায়নি।")
+        );
+        return;
+      }
+      setNotice(
+        locale === "en"
+          ? `SOS alert marked as ${status}.`
+          : `SOS অ্যালার্টটি ${status === "RESOLVED" ? "সমাধান" : "গ্রহণ"} করা হয়েছে।`
+      );
+      await loadAll();
+    } catch {
+      setError(
+        locale === "en"
+          ? "Network error while updating SOS alert."
+          : "SOS অ্যালার্ট আপডেটের সময় নেটওয়ার্ক সমস্যা হয়েছে।"
+      );
+    } finally {
+      setUpdatingSosId(null);
+    }
+  };
 
   const handleResolveReport = async (
     reportId: string,
@@ -274,24 +332,48 @@ export function ModeratorSafetyPanel() {
               >
                 <div>
                   <span className="font-bold text-ink">{a.user.name}</span>{" "}
-                  <span className="text-ink-muted">({a.ride.route.nameEn})</span>
+                  <span className="text-ink-muted">
+                    ({a.ride?.route?.nameEn ?? (locale === "en" ? "Unknown route" : "অজানা রুট")})
+                  </span>
                   {a.locationText && (
                     <span className="ml-2 font-mono text-[11px] text-ink-secondary">
                       {a.locationText}
                     </span>
                   )}
                 </div>
-                <span
-                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                    a.status === "OPEN"
-                      ? "bg-red-600 text-white"
-                      : a.status === "ACKNOWLEDGED"
-                      ? "bg-amber-brand text-white"
-                      : "bg-emerald-soft text-emerald-dark"
-                  }`}
-                >
-                  {a.status}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      a.status === "OPEN"
+                        ? "bg-red-600 text-white"
+                        : a.status === "ACKNOWLEDGED"
+                        ? "bg-amber-brand text-white"
+                        : "bg-emerald-soft text-emerald-dark"
+                    }`}
+                  >
+                    {a.status}
+                  </span>
+                  {a.status === "OPEN" && (
+                    <button
+                      type="button"
+                      disabled={updatingSosId === a.id}
+                      onClick={() => handleSosStatus(a.id, "ACKNOWLEDGED")}
+                      className="h-7 rounded-lg bg-amber-brand px-2.5 text-[11px] font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                    >
+                      {locale === "en" ? "Acknowledge" : "গ্রহণ"}
+                    </button>
+                  )}
+                  {a.status !== "RESOLVED" && (
+                    <button
+                      type="button"
+                      disabled={updatingSosId === a.id}
+                      onClick={() => handleSosStatus(a.id, "RESOLVED")}
+                      className="h-7 rounded-lg bg-emerald-brand px-2.5 text-[11px] font-semibold text-white hover:bg-emerald-dark disabled:opacity-50 cursor-pointer"
+                    >
+                      {locale === "en" ? "Resolve" : "সমাধান"}
+                    </button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -336,7 +418,7 @@ export function ModeratorSafetyPanel() {
             }`}
           >
             <UserX className="h-3.5 w-3.5" />
-            <span>{locale === "en" ? "Users" : "সদস্য নিয়ন্ত্রণ"}</span>
+            <span>{locale === "en" ? `Users (${users.length})` : `সদস্য নিয়ন্ত্রণ (${users.length})`}</span>
           </button>
           <button
             type="button"
@@ -416,70 +498,135 @@ export function ModeratorSafetyPanel() {
 
         {/* Users Tab */}
         {tab === "users" && (
-          <form onSubmit={handleUserAction} className="mt-4 max-w-lg space-y-3 text-xs">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setSuspendAction("SUSPEND")}
-                className={`h-8 rounded-lg px-3 font-semibold cursor-pointer ${
+          <div className="mt-4 space-y-4 text-xs">
+            <form onSubmit={handleUserAction} className="max-w-lg space-y-3">
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSuspendAction("SUSPEND")}
+                  className={`h-8 rounded-lg px-3 font-semibold cursor-pointer ${
+                    suspendAction === "SUSPEND"
+                      ? "bg-red-600 text-white"
+                      : "border border-line-strong bg-canvas text-ink"
+                  }`}
+                >
+                  {locale === "en" ? "Suspend user" : "স্থগিত করো"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSuspendAction("UNSUSPEND")}
+                  className={`h-8 rounded-lg px-3 font-semibold cursor-pointer ${
+                    suspendAction === "UNSUSPEND"
+                      ? "bg-emerald-brand text-white"
+                      : "border border-line-strong bg-canvas text-ink"
+                  }`}
+                >
+                  {locale === "en" ? "Unsuspend user" : "স্থগিতাদেশ প্রত্যাহার"}
+                </button>
+              </div>
+              <select
+                value={targetUserId}
+                onChange={(e) => setTargetUserId(e.target.value)}
+                className="h-9 w-full rounded-lg border border-line-strong bg-canvas px-3 text-xs text-ink"
+              >
+                <option value="">
+                  {locale === "en" ? "Select a member..." : "সদস্য নির্বাচন করো..."}
+                </option>
+                {users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name} · {u.email} [{u.status}]
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={suspendReason}
+                onChange={(e) => setSuspendReason(e.target.value)}
+                placeholder={
                   suspendAction === "SUSPEND"
-                    ? "bg-red-600 text-white"
-                    : "border border-line-strong bg-canvas text-ink"
-                }`}
-              >
-                {locale === "en" ? "Suspend user" : "স্থগিত করো"}
-              </button>
+                    ? locale === "en"
+                      ? "Mandatory reason for suspension"
+                      : "স্থগিতের বাধ্যতামূলক কারণ"
+                    : locale === "en"
+                    ? "Optional note"
+                    : "ঐচ্ছিক নোট"
+                }
+                className="h-9 w-full rounded-lg border border-line-strong bg-canvas px-3 text-xs text-ink"
+              />
               <button
-                type="button"
-                onClick={() => setSuspendAction("UNSUSPEND")}
-                className={`h-8 rounded-lg px-3 font-semibold cursor-pointer ${
-                  suspendAction === "UNSUSPEND"
-                    ? "bg-emerald-brand text-white"
-                    : "border border-line-strong bg-canvas text-ink"
-                }`}
+                type="submit"
+                disabled={suspendLoading}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
               >
-                {locale === "en" ? "Unsuspend user" : "স্থগিতাদেশ প্রত্যাহার"}
+                {suspendLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <span>
+                  {suspendAction === "SUSPEND"
+                    ? locale === "en"
+                      ? "Confirm Suspend"
+                      : "স্থগিত নিশ্চিত করো"
+                    : locale === "en"
+                    ? "Confirm Unsuspend"
+                    : "প্রত্যাহার নিশ্চিত করো"}
+                </span>
               </button>
-            </div>
-            <input
-              type="text"
-              value={targetUserId}
-              onChange={(e) => setTargetUserId(e.target.value)}
-              placeholder={locale === "en" ? "Target User ID" : "সদস্যের User ID"}
-              className="h-9 w-full rounded-lg border border-line-strong bg-canvas px-3 text-xs text-ink"
-            />
-            <input
-              type="text"
-              value={suspendReason}
-              onChange={(e) => setSuspendReason(e.target.value)}
-              placeholder={
-                suspendAction === "SUSPEND"
-                  ? locale === "en"
-                    ? "Mandatory reason for suspension"
-                    : "স্থগিতের বাধ্যতামূলক কারণ"
-                  : locale === "en"
-                  ? "Optional note"
-                  : "ঐচ্ছিক নোট"
-              }
-              className="h-9 w-full rounded-lg border border-line-strong bg-canvas px-3 text-xs text-ink"
-            />
-            <button
-              type="submit"
-              disabled={suspendLoading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
-            >
-              {suspendLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>
-                {suspendAction === "SUSPEND"
-                  ? locale === "en"
-                    ? "Confirm Suspend"
-                    : "স্থগিত নিশ্চিত করো"
-                  : locale === "en"
-                  ? "Confirm Unsuspend"
-                  : "প্রত্যাহার নিশ্চিত করো"}
-              </span>
-            </button>
-          </form>
+            </form>
+
+            {users.length > 0 && (
+              <div className="overflow-x-auto rounded-xl border border-line">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-tint/60">
+                    <tr className="border-b border-line text-[11px] text-ink-muted">
+                      <th className="px-3 py-2 font-semibold">{locale === "en" ? "Name" : "নাম"}</th>
+                      <th className="px-3 py-2 font-semibold">{locale === "en" ? "Email" : "ইমেইল"}</th>
+                      <th className="px-3 py-2 font-semibold">{locale === "en" ? "Role" : "রোল"}</th>
+                      <th className="px-3 py-2 font-semibold">{locale === "en" ? "Status" : "অবস্থা"}</th>
+                      <th className="px-3 py-2 font-semibold">{locale === "en" ? "Action" : "অ্যাকশন"}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {users.map((u) => (
+                      <tr key={u.id}>
+                        <td className="px-3 py-2 font-medium text-ink">{u.name}</td>
+                        <td className="px-3 py-2 text-ink-secondary">{u.email}</td>
+                        <td className="px-3 py-2 text-ink-muted">{u.roles.join(", ")}</td>
+                        <td className="px-3 py-2">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              u.status === "VERIFIED"
+                                ? "bg-emerald-soft text-emerald-dark"
+                                : u.status === "SUSPENDED"
+                                ? "bg-red-100 text-red-700"
+                                : "bg-tint text-ink-secondary"
+                            }`}
+                          >
+                            {u.status}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTargetUserId(u.id);
+                              setSuspendAction(u.status === "SUSPENDED" ? "UNSUSPEND" : "SUSPEND");
+                            }}
+                            className="font-semibold text-emerald-brand hover:underline cursor-pointer"
+                          >
+                            {u.status === "SUSPENDED"
+                              ? locale === "en"
+                                ? "Select to unsuspend"
+                                : "প্রত্যাহারের জন্য নির্বাচন"
+                              : locale === "en"
+                              ? "Select to suspend"
+                              : "স্থগিতের জন্য নির্বাচন"}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         )}
 
         {/* Audit Log Tab (Read-Only) */}

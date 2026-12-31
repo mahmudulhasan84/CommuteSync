@@ -1,11 +1,10 @@
 import { prisma } from "@commutesync/db";
 import {
   validateBookingRequest,
-  quoteMaxShare,
-  hasOverdue,
   jsonError,
   jsonOk,
 } from "@/features/mahmud/lib";
+import { quoteMaxShare, hasOverdue } from "@/features/mahmud/lib/stubs";
 import { requireUser, extractErrorResponse } from "@/features/mahmud/lib/server/session";
 import { isBlockedDb } from "@/features/mahmud/lib/server/safety";
 import { createNotificationDb } from "@/features/mahmud/lib/server/notifications";
@@ -43,16 +42,17 @@ export async function POST(req: Request) {
       return jsonError(404, "RIDE_NOT_FOUND", "রাইডটি পাওয়া যায়নি।");
     }
 
-    const [blocked, overdue, existingSameRide, acceptedAroundWindow] = await Promise.all([
+    const [blocked, overdue, existingBooking, acceptedAroundWindow] = await Promise.all([
       isBlockedDb(ctx.userId, ride.hostId),
       hasOverdue(ctx.userId),
-      prisma.booking.findFirst({
+      prisma.booking.findUnique({
         where: {
-          rideId: ride.id,
-          passengerId: ctx.userId,
-          status: { in: ["PENDING", "ACCEPTED", "CHECKED_IN"] },
+          rideId_passengerId: {
+            rideId: ride.id,
+            passengerId: ctx.userId,
+          },
         },
-        select: { id: true },
+        select: { id: true, status: true },
       }),
       prisma.booking.findFirst({
         where: {
@@ -68,6 +68,12 @@ export async function POST(req: Request) {
         select: { id: true },
       }),
     ]);
+
+    const hasActiveBookingSameRide =
+      existingBooking !== null &&
+      (existingBooking.status === "PENDING" ||
+        existingBooking.status === "ACCEPTED" ||
+        existingBooking.status === "CHECKED_IN");
 
     const perHopSeatsLeft: number[] = [];
     if (Number.isInteger(fromSeq) && Number.isInteger(toSeq) && fromSeq >= 0 && fromSeq < toSeq) {
@@ -94,7 +100,7 @@ export async function POST(req: Request) {
       toSeq,
       isBlockedEitherWay: blocked,
       hasOverdue: overdue,
-      hasActiveBookingSameRide: Boolean(existingSameRide),
+      hasActiveBookingSameRide,
       hasAcceptedBookingWithin60Min: Boolean(acceptedAroundWindow),
       segmentSeatsLeft: perHopSeatsLeft,
     });
@@ -102,16 +108,33 @@ export async function POST(req: Request) {
     // Server-side share calculation (never trusts client value)
     const maxSharePoisha = await quoteMaxShare(ride.id, fromSeq, toSeq);
 
-    const booking = await prisma.booking.create({
-      data: {
-        rideId: ride.id,
-        passengerId: ctx.userId,
-        fromSeq,
-        toSeq,
-        status: "PENDING", // Represents REQUESTED in existing frozen schema
-        maxSharePoisha,
-      },
-    });
+    // Handle re-booking after CANCELLED / REJECTED without hitting @@unique([rideId, passengerId])
+    const booking =
+      existingBooking &&
+      (existingBooking.status === "CANCELLED" || existingBooking.status === "REJECTED")
+        ? await prisma.booking.update({
+            where: { id: existingBooking.id },
+            data: {
+              fromSeq,
+              toSeq,
+              status: "PENDING",
+              maxSharePoisha,
+              cancelledAt: null,
+              cancelType: null,
+              pinHash: null,
+              pinFailedAttempts: 0,
+            },
+          })
+        : await prisma.booking.create({
+            data: {
+              rideId: ride.id,
+              passengerId: ctx.userId,
+              fromSeq,
+              toSeq,
+              status: "PENDING", // Represents REQUESTED in existing frozen schema
+              maxSharePoisha,
+            },
+          });
 
     await createNotificationDb({
       userId: ride.hostId,

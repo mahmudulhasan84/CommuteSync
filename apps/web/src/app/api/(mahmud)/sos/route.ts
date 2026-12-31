@@ -1,6 +1,7 @@
 import { prisma } from "@commutesync/db";
 import { SOS_SENT_MESSAGE_BN, isTodayInDhaka, jsonError, jsonOk } from "@/features/mahmud/lib";
 import { requireUser, extractErrorResponse } from "@/features/mahmud/lib/server/session";
+import { createNotificationDb } from "@/features/mahmud/lib/server/notifications";
 
 export async function GET() {
   try {
@@ -72,6 +73,31 @@ export async function POST(req: Request) {
             status: "OPEN",
           },
         });
+
+    // Notify same-institution moderators (H-12)
+    const moderators = await prisma.membership.findMany({
+      where: {
+        institutionId: ctx.institutionId,
+        role: "MODERATOR",
+      },
+      include: { user: { select: { id: true, email: true } } },
+    });
+
+    const uniqueMods = new Map<string, string>();
+    for (const m of moderators) {
+      uniqueMods.set(m.user.id, m.user.email);
+    }
+
+    for (const [modId, modEmail] of uniqueMods.entries()) {
+      await createNotificationDb({
+        userId: modId,
+        recipientEmail: modEmail,
+        type: "SOS_ALERT",
+        title: "জরুরি SOS সতর্কবার্তা",
+        body: `${ctx.name} একটি সক্রিয় রাইড থেকে SOS পাঠিয়েছেন।${locationText ? ` লোকেশন: ${locationText}` : ""}`,
+        metaJson: { alertId: alert.id, rideId: ride.id, senderId: ctx.userId },
+      });
+    }
 
     return jsonOk({ alert, message: SOS_SENT_MESSAGE_BN, emergencyNumber: "999" }, 201);
   } catch (err) {

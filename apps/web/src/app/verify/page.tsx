@@ -23,11 +23,11 @@ export default function VerifyPage() {
   const { locale } = useLanguage();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [role, setRole] = useState<"rider" | "host">("rider");
-  const [fullName, setFullName] = useState(locale === "en" ? "Nabila Chowdhury" : "নাবিলা চৌধুরী");
+  const [fullName, setFullName] = useState("");
   const [orgDomain, setOrgDomain] = useState(ORGANIZATIONS[0].domain);
-  const [emailPrefix, setEmailPrefix] = useState("2005018");
-  const [otpCode, setOtpCode] = useState("482910");
-  const [idNumber, setIdNumber] = useState("STU-2005018");
+  const [emailPrefix, setEmailPrefix] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [idNumber, setIdNumber] = useState("");
   const [selectedCorridor, setSelectedCorridor] = useState(CORRIDORS[1].id);
   const [vehicleModel, setVehicleModel] = useState("Toyota Axio 2019 · Silver");
   const [fileName, setFileName] = useState("");

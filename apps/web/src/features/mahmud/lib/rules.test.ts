@@ -26,11 +26,13 @@ import {
   sanitizeBookingForHost,
   SOS_SENT_MESSAGE_BN,
   checkRequiredWebEnv,
+  AppError,
+} from "./index";
+import {
   quoteMaxShare,
   hasOverdue,
   reliabilityOf,
-  AppError,
-} from "./index";
+} from "./stubs";
 
 const SECRET = "unit-test-secret-key-not-production";
 

@@ -2,6 +2,7 @@ import { prisma } from "@commutesync/db";
 import {
   isEmailDomainAllowed,
   isValidPassword,
+  isValidBdPhone,
   generateOtpCode,
   hashSecretCode,
   OTP_TTL_MS,
@@ -16,12 +17,14 @@ export async function POST(req: Request) {
     const body = (await req.json()) as {
       name?: string;
       email?: string;
+      phone?: string;
       password?: string;
       institutionDomain?: string;
     };
 
     const name = body.name?.trim() ?? "";
     const email = body.email?.trim().toLowerCase() ?? "";
+    const phone = body.phone?.trim() ?? "";
     const password = body.password ?? "";
     const institutionDomain = body.institutionDomain?.trim().toLowerCase() ?? "";
 
@@ -30,6 +33,9 @@ export async function POST(req: Request) {
     }
     if (!email.includes("@")) {
       return jsonError(422, "INVALID_EMAIL", "সঠিক ইমেইল ঠিকানা দাও।");
+    }
+    if (phone && !isValidBdPhone(phone)) {
+      return jsonError(422, "INVALID_PHONE", "013–019 দিয়ে শুরু ১১ সংখ্যার সঠিক মোবাইল নম্বর দাও।");
     }
     if (!isValidPassword(password)) {
       return jsonError(422, "WEAK_PASSWORD", "পাসওয়ার্ড অন্তত ৮ অক্ষরের হতে হবে।");
@@ -111,6 +117,9 @@ export async function POST(req: Request) {
     });
 
     if (!emailResult.sent) {
+      // Roll back orphan unverified user & OTP so retry doesn't hit EMAIL_EXISTS (409)
+      await prisma.verification.deleteMany({ where: { identifier: `otp:${email}` } });
+      await prisma.user.delete({ where: { id: user.id } }).catch(() => {});
       return jsonError(502, "EMAIL_FAILED", "OTP ইমেইল পাঠানো যায়নি। আবার চেষ্টা করো।");
     }
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/language-context";
+import { OfflineNotice } from "@/features/mahmud/components/OfflineNotice";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -32,7 +33,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${jakarta.variable} ${hindSiliguri.variable}`}>
       <body className="min-h-screen flex flex-col bg-canvas text-ink antialiased">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          {children}
+          <OfflineNotice />
+        </LanguageProvider>
       </body>
     </html>
   );

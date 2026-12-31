@@ -26,14 +26,24 @@ export async function createNotificationDb(input: {
       },
     });
 
-    if (shouldSendEmailForNotification(input.type) && input.recipientEmail) {
-      const result = await sendEmailSafe({
-        to: input.recipientEmail,
-        subject: input.title,
-        text: input.body,
-      });
-      if (!result.sent) {
-        console.warn("[notification:email_failed]", input.type);
+    if (shouldSendEmailForNotification(input.type)) {
+      let email = input.recipientEmail;
+      if (!email) {
+        const user = await prisma.user.findUnique({
+          where: { id: input.userId },
+          select: { email: true },
+        });
+        email = user?.email;
+      }
+      if (email) {
+        const result = await sendEmailSafe({
+          to: email,
+          subject: input.title,
+          text: input.body,
+        });
+        if (!result.sent) {
+          console.warn("[notification:email_failed]", input.type);
+        }
       }
     }
   } catch (err) {

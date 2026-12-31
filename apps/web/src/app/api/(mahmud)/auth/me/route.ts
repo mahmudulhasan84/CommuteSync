@@ -32,8 +32,11 @@ export async function PATCH(req: Request) {
       data.language = body.language;
     }
 
-    // H-13: Gender can only be set once by the user; changes require a moderator
-    if (body.gender) {
+    // H-13: Gender enum validation + can only be set once by the user
+    if (body.gender !== undefined) {
+      if (body.gender !== "FEMALE" && body.gender !== "MALE" && body.gender !== "OTHER") {
+        return jsonError(422, "INVALID_GENDER", "সঠিক জেন্ডার নির্বাচন করো (FEMALE, MALE বা OTHER)।");
+      }
       const current = await prisma.user.findUnique({
         where: { id: ctx.userId },
         select: { gender: true },

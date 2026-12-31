@@ -59,6 +59,17 @@ const REPORT_CATEGORY_LABELS: Record<ReportCategory, { en: string; bn: string }>
 
 const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 
+function isTodayInDhakaClient(iso: string): boolean {
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" });
+  return fmt.format(new Date(iso)) === fmt.format(new Date());
+}
+
+interface BlockRow {
+  blockerId: string;
+  blockedId: string;
+  blocked: { id: string; name: string };
+}
+
 export function MyBookingsPanel() {
   const { locale } = useLanguage();
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
@@ -85,6 +96,8 @@ export function MyBookingsPanel() {
 
   // Block state
   const [blockingUserId, setBlockingUserId] = useState<string | null>(null);
+  const [blocks, setBlocks] = useState<BlockRow[]>([]);
+  const [unblockingId, setUnblockingId] = useState<string | null>(null);
 
   // Book a Seat form state
   const [showBookForm, setShowBookForm] = useState(false);
@@ -116,6 +129,12 @@ export function MyBookingsPanel() {
       }
       setUnauth(false);
       setBookings(data.bookings ?? []);
+      // Load silent blocks list
+      const blkRes = await fetch("/api/blocks", { cache: "no-store" }).catch(() => null);
+      if (blkRes && blkRes.ok) {
+        const blkData = (await blkRes.json().catch(() => ({}))) as { blocks?: BlockRow[] };
+        setBlocks(blkData.blocks ?? []);
+      }
     } catch {
       setError(
         locale === "en"
@@ -275,6 +294,31 @@ export function MyBookingsPanel() {
       setError(locale === "en" ? "Network error." : "নেটওয়ার্ক সমস্যা হয়েছে।");
     } finally {
       setBlockingUserId(null);
+    }
+  };
+
+  const handleUnblock = async (blockedId: string) => {
+    setUnblockingId(blockedId);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/blocks?blockedUserId=${encodeURIComponent(blockedId)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        setError(locale === "en" ? "Could not unblock user." : "ব্লক খোলা যায়নি।");
+        return;
+      }
+      setBlocks((prev) => prev.filter((b) => b.blockedId !== blockedId));
+      setNotice(
+        locale === "en"
+          ? "Member unblocked successfully."
+          : "সদস্যের ব্লক সফলভাবে খোলা হয়েছে।"
+      );
+    } catch {
+      setError(locale === "en" ? "Network error." : "নেটওয়ার্ক সমস্যা হয়েছে।");
+    } finally {
+      setUnblockingId(null);
     }
   };
 
@@ -553,7 +597,9 @@ export function MyBookingsPanel() {
             {displayed.map((b) => {
               const showPin = Boolean(visiblePins[b.id]);
               const canSkip =
-                (b.status === "PENDING" || b.status === "ACCEPTED") && !b.isExpired;
+                (b.status === "PENDING" || b.status === "ACCEPTED") &&
+                !b.isExpired &&
+                isTodayInDhakaClient(b.ride.departureAt);
               const routeName = locale === "en" ? b.ride.route.nameEn : b.ride.route.nameBn;
 
               return (
@@ -659,6 +705,35 @@ export function MyBookingsPanel() {
           </ul>
         )}
       </div>
+
+      {/* Blocked Users List (H-13) */}
+      {!unauth && blocks.length > 0 && (
+        <div className="mt-5 border-t border-line pt-4">
+          <h3 className="text-xs font-bold text-ink">
+            {locale === "en"
+              ? `Blocked members (${blocks.length})`
+              : `ব্লক করা সদস্য (${blocks.length})`}
+          </h3>
+          <ul className="mt-2 space-y-2">
+            {blocks.map((blk) => (
+              <li
+                key={blk.blockedId}
+                className="flex items-center justify-between rounded-lg border border-line bg-canvas px-3 py-2 text-xs"
+              >
+                <span className="font-medium text-ink">{blk.blocked.name}</span>
+                <button
+                  type="button"
+                  disabled={unblockingId === blk.blockedId}
+                  onClick={() => handleUnblock(blk.blockedId)}
+                  className="font-semibold text-emerald-brand hover:underline disabled:opacity-50 cursor-pointer"
+                >
+                  {locale === "en" ? "Unblock" : "ব্লক খোলো"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Skip Today Confirmation */}
       {skipTarget && (

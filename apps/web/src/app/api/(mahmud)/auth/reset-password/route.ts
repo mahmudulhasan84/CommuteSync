@@ -83,6 +83,9 @@ export async function POST(req: Request) {
     if (!user) {
       return jsonError(404, "USER_NOT_FOUND", "ব্যবহারকারী পাওয়া যায়নি।");
     }
+    if (user.status === "SUSPENDED") {
+      return jsonError(403, "ACCOUNT_SUSPENDED", "তোমার অ্যাকাউন্টটি স্থগিত করা হয়েছে।");
+    }
 
     const passwordHash = hashPassword(newPassword);
 

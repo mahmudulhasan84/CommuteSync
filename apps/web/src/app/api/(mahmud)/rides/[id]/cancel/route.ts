@@ -46,6 +46,15 @@ export async function POST(
           cancelType: "EARLY", // Host cancel: never charges late fee
         },
       });
+      await tx.auditLog.create({
+        data: {
+          actorId: ctx.userId,
+          action: "RIDE_CANCEL",
+          entityType: "Ride",
+          entityId: ride.id,
+          metaJson: { reason, cancelledBookings: ride.bookings.length },
+        },
+      });
     });
 
     for (const b of ride.bookings) {

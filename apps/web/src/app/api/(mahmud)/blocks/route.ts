@@ -25,6 +25,17 @@ export async function POST(req: Request) {
       return jsonError(422, "INVALID_USER", "সঠিক ব্যবহারকারী নির্বাচন করো।");
     }
 
+    const target = await prisma.user.findUnique({
+      where: { id: blockedId },
+      include: { memberships: true },
+    });
+    const sameInstitution = target?.memberships.some(
+      (m) => m.institutionId === ctx.institutionId
+    );
+    if (!target || !sameInstitution) {
+      return jsonError(404, "NOT_FOUND", "ব্যবহারকারী পাওয়া যায়নি।");
+    }
+
     const now = new Date();
     // H-13: Never notify the blocked user. Cancel future shared bookings with no late fee.
     await prisma.$transaction(async (tx) => {

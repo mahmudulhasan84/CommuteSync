@@ -1,6 +1,7 @@
 import { prisma } from "@commutesync/db";
 import { jsonError, jsonOk } from "@/features/mahmud/lib";
 import { requireUser, extractErrorResponse } from "@/features/mahmud/lib/server/session";
+import { createNotificationDb } from "@/features/mahmud/lib/server/notifications";
 
 export async function POST(
   req: Request,
@@ -32,13 +33,25 @@ export async function POST(
     if (!target || !sameInstitution) {
       return jsonError(404, "NOT_FOUND", "ব্যবহারকারী পাওয়া যায়নি।");
     }
+    if (body.action === "SUSPEND" && target.id === ctx.userId) {
+      return jsonError(422, "CANNOT_SELF_SUSPEND", "নিজের অ্যাকাউন্ট নিজে স্থগিত করা যাবে না।");
+    }
 
     const now = new Date();
+    const affectedPassengers: Array<{ id: string; email: string; rideId: string; bookingId: string }> = [];
+    let nextStatus: "SUSPENDED" | "VERIFIED" | "PENDING" = "SUSPENDED";
+
     await prisma.$transaction(async (tx) => {
       if (body.action === "SUSPEND") {
+        nextStatus = "SUSPENDED";
         await tx.user.update({
           where: { id: target.id },
           data: { status: "SUSPENDED" },
+        });
+
+        // Revoke all active sessions so suspended user is logged out immediately
+        await tx.session.deleteMany({
+          where: { userId: target.id },
         });
 
         // Cancel future bookings as passenger & restore segments without late fee
@@ -66,17 +79,33 @@ export async function POST(
           }
         }
 
-        // Cancel future rides as host (no late fee)
+        // Cancel future rides as host (no late fee) & collect affected passengers
         const futureRides = await tx.ride.findMany({
           where: {
             hostId: target.id,
             status: "SCHEDULED",
             departureAt: { gt: now },
           },
-          select: { id: true },
+          select: {
+            id: true,
+            bookings: {
+              where: { status: { in: ["PENDING", "ACCEPTED"] } },
+              include: { passenger: { select: { id: true, email: true } } },
+            },
+          },
         });
         if (futureRides.length > 0) {
           const rideIds = futureRides.map((r) => r.id);
+          for (const r of futureRides) {
+            for (const b of r.bookings) {
+              affectedPassengers.push({
+                id: b.passenger.id,
+                email: b.passenger.email,
+                rideId: r.id,
+                bookingId: b.id,
+              });
+            }
+          }
           await tx.ride.updateMany({
             where: { id: { in: rideIds } },
             data: { status: "CANCELLED" },
@@ -87,9 +116,14 @@ export async function POST(
           });
         }
       } else {
+        const approvedReview = await tx.idReview.findFirst({
+          where: { userId: target.id, status: "APPROVED" },
+          select: { id: true },
+        });
+        nextStatus = target.emailVerified && approvedReview ? "VERIFIED" : "PENDING";
         await tx.user.update({
           where: { id: target.id },
-          data: { status: "VERIFIED" },
+          data: { status: nextStatus },
         });
       }
 
@@ -99,14 +133,25 @@ export async function POST(
           action: body.action === "SUSPEND" ? "USER_SUSPEND" : "USER_UNSUSPEND",
           entityType: "User",
           entityId: target.id,
-          metaJson: { reason: cleanReason || null },
+          metaJson: { reason: cleanReason || null, restoredStatus: nextStatus },
         },
       });
     });
 
+    for (const p of affectedPassengers) {
+      await createNotificationDb({
+        userId: p.id,
+        recipientEmail: p.email,
+        type: "RIDE_CANCELLED",
+        title: "রাইডটি বাতিল হয়েছে",
+        body: "হোস্টের অ্যাকাউন্ট স্থগিত হওয়ায় তোমার আসন্ন রাইডটি বাতিল করা হয়েছে। কোনো চার্জ কাটা হবে না।",
+        metaJson: { rideId: p.rideId, bookingId: p.bookingId },
+      });
+    }
+
     return jsonOk({
       userId: target.id,
-      status: body.action === "SUSPEND" ? "SUSPENDED" : "VERIFIED",
+      status: nextStatus,
     });
   } catch (err) {
     return extractErrorResponse(err);

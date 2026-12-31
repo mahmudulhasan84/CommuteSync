@@ -95,6 +95,9 @@ export function verifyBoardingPinAttempt(input: {
   if (now.getTime() < input.rideDepartureAt.getTime() - CHECKIN_EARLY_WINDOW_MS) {
     throw new AppError(422, "TOO_EARLY", "রাইড ছাড়ার ৩০ মিনিট আগে থেকে check-in চালু হবে।");
   }
+  if (input.attempts >= PIN_MAX_ATTEMPTS && !input.lockedUntil) {
+    throw new AppError(429, "PIN_LOCKED", "৫ বার ভুল PIN দেওয়ায় এই বুকিংয়ের যাচাই লক করা হয়েছে।");
+  }
   if (input.lockedUntil && input.lockedUntil.getTime() > now.getTime()) {
     throw new AppError(429, "PIN_LOCKED", "৫ বার ভুল PIN দেওয়ায় ১০ মিনিটের জন্য যাচাই বন্ধ আছে।");
   }
@@ -107,9 +110,9 @@ export function verifyBoardingPinAttempt(input: {
     ok: false,
     code: shouldLock ? "PIN_LOCKED" : "PIN_MISMATCH",
     messageBn: shouldLock
-      ? "পরপর ৫ বার ভুল PIN দেওয়ায় ১০ মিনিটের জন্য বন্ধ করা হলো।"
+      ? "পরপর ৫ বার ভুল PIN দেওয়ায় যাচাই বন্ধ করা হলো।"
       : "ভুল PIN। আবার চেষ্টা করো।",
-    nextAttempts: shouldLock ? 0 : nextAttempts,
+    nextAttempts,
     nextLockedUntil: shouldLock ? new Date(now.getTime() + PIN_LOCK_MS) : null,
   };
 }
