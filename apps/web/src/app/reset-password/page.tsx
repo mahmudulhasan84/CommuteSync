@@ -216,6 +216,13 @@ export default function ResetPasswordPage() {
               </Link>
             </div>
           )}
+          {step !== "done" && (
+            <p className="mt-5 text-center text-xs text-ink-secondary">
+              <Link href="/login" className="font-semibold text-emerald-brand hover:underline">
+                {locale === "en" ? "Back to sign in" : "লগইনে ফিরে যাও"}
+              </Link>
+            </p>
+          )}
         </div>
       </main>
       <Footer />

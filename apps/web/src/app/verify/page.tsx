@@ -315,27 +315,40 @@ export default function VerifyPage() {
                   </div>
                 </label>
 
-                <label className="block">
-                  <span className="mb-1.5 block text-xs font-semibold text-ink-secondary">
-                    {locale === "en" ? "Sample OTP code" : "নমুনা ওটিপি কোড"}
-                  </span>
-                  <div className="relative">
-                    <MailCheck className="absolute left-3 top-2.5 h-4 w-4 text-emerald-brand" />
-                    <input
-                      type="text"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-line-strong bg-canvas pl-9 pr-3 text-sm font-semibold tabular-nums text-ink"
-                    />
+                <div className="flex flex-col justify-end">
+                  <div className="rounded-lg border border-line bg-tint px-3 py-2 text-[11px] leading-snug text-ink-secondary">
+                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-dark">
+                      <MailCheck className="h-3.5 w-3.5" />
+                      {locale === "en" ? "Need email OTP?" : "ইমেইল OTP দরকার?"}
+                    </span>
+                    <span className="mt-0.5 block">
+                      {locale === "en" ? (
+                        <>
+                          Complete OTP on{" "}
+                          <Link href="/register" className="font-semibold text-emerald-brand underline">
+                            Register
+                          </Link>
+                          .
+                        </>
+                      ) : (
+                        <>
+                          <Link href="/register" className="font-semibold text-emerald-brand underline">
+                            রেজিস্টার
+                          </Link>{" "}
+                          পেজে OTP যাচাই করো।
+                        </>
+                      )}
+                    </span>
                   </div>
-                </label>
+                </div>
               </div>
 
               <div className="flex justify-end border-t border-line pt-5">
                 <button
                   type="button"
+                  disabled={!fullName.trim() || !emailPrefix.trim()}
                   onClick={() => setStep(2)}
-                  className="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-emerald-dark cursor-pointer"
+                  className="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-emerald-dark disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                 >
                   {locale === "en" ? "Continue to ID check" : "আইডি যাচাইয়ে যাও"}
                 </button>

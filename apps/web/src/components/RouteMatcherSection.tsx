@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock, ShieldCheck, Users, MapPin } from "lucide-react";
 import { CORRIDORS, HOST_LISTINGS } from "@/lib/data";
 import { CorridorMapSvg } from "./CorridorMapSvg";
@@ -11,7 +12,9 @@ const TIME_SLOTS = ["07:45", "08:00", "08:30", "all"] as const;
 
 export function RouteMatcherSection() {
   const { locale } = useLanguage();
+  const router = useRouter();
   const [corridorId, setCorridorId] = useState(CORRIDORS[1].id);
+  const [authNotice, setAuthNotice] = useState(false);
   const [pickupIdx, setPickupIdx] = useState(0);
   const [dropoffIdx, setDropoffIdx] = useState(4);
   const [timeSlot, setTimeSlot] = useState<(typeof TIME_SLOTS)[number]>("all");
@@ -75,6 +78,11 @@ export function RouteMatcherSection() {
   }, [corridor, dropoffIdx, hasValidRange, pickupIdx, timeSlot, userKm]);
 
   const toggleRequest = (id: string) => {
+    if (typeof window !== "undefined" && window.sessionStorage.getItem("cs-auth") !== "1") {
+      setAuthNotice(true);
+      router.push("/login");
+      return;
+    }
     setRequestedIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
@@ -228,9 +236,18 @@ export function RouteMatcherSection() {
 
         {/* Matched Hosts List */}
         <div className="mt-8">
-          <h3 className="text-base font-semibold text-ink">
-            {t(copy.matcher.matchingHostsHeading, locale)}
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-semibold text-ink">
+              {t(copy.matcher.matchingHostsHeading, locale)}
+            </h3>
+            {authNotice && (
+              <span className="text-xs font-medium text-amber-brand">
+                {locale === "en"
+                  ? "Sign in with a verified account to request a real seat."
+                  : "আসল আসন বুক করতে আগে ভেরিফায়েড অ্যাকাউন্ট দিয়ে লগইন করো।"}
+              </span>
+            )}
+          </div>
 
           {!hasValidRange ? (
             <div className="mt-3 rounded-xl border border-dashed border-line-strong bg-surface p-6 text-sm text-ink-secondary">
@@ -266,11 +283,15 @@ export function RouteMatcherSection() {
                       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
                         <span className="inline-flex items-center gap-1 tabular-nums">
                           <Clock className="h-3.5 w-3.5 text-teal-brand" />
-                          {host.departureTime} AM
+                          {locale === "en"
+                            ? `${host.departureTime} AM`
+                            : `সকাল ${host.departureTime.replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)])}`}
                         </span>
                         <span className="inline-flex items-center gap-1 tabular-nums">
                           <MapPin className="h-3.5 w-3.5 text-emerald-brand" />
-                          {overlapKm.toFixed(1)} {locale === "en" ? "km overlap" : "কিমি মিল"}
+                          {locale === "en"
+                            ? `${overlapKm.toFixed(1)} km overlap`
+                            : `${overlapKm.toFixed(1).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)])} কিমি মিল`}
                         </span>
                         <span className="inline-flex items-center gap-1 tabular-nums">
                           <Users className="h-3.5 w-3.5 text-ink-muted" />

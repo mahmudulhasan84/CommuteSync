@@ -32,9 +32,16 @@ export function Navbar() {
         return data.user ?? null;
       })
       .then((u) => {
+        if (typeof window !== "undefined") {
+          if (u) window.sessionStorage.setItem("cs-auth", "1");
+          else window.sessionStorage.removeItem("cs-auth");
+        }
         if (active) setUser(u);
       })
       .catch(() => {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.removeItem("cs-auth");
+        }
         if (active) setUser(null);
       });
     return () => {
@@ -74,6 +81,9 @@ export function Navbar() {
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
+      if (typeof window !== "undefined") {
+        window.sessionStorage.removeItem("cs-auth");
+      }
       setUser(null);
       setMenuOpen(false);
       router.push("/");
@@ -107,12 +117,12 @@ export function Navbar() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className={`text-sm font-medium transition-colors ${
+              className={`whitespace-nowrap text-sm font-medium transition-colors ${
                 item.active
                   ? "text-emerald-brand font-semibold"
                   : "text-ink-secondary hover:text-ink"
@@ -123,7 +133,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <button
             type="button"
             onClick={toggleLocale}
@@ -177,7 +187,7 @@ export function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <button
             type="button"
             onClick={toggleLocale}
@@ -198,7 +208,7 @@ export function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-line bg-surface px-4 py-4 md:hidden">
+        <div className="border-t border-line bg-surface px-4 py-4 lg:hidden">
           <div className="flex flex-col gap-3">
             {navItems.map((item) => (
               <Link
