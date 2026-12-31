@@ -47,11 +47,8 @@ export const ModeratorWorkerMonitor = React.memo(function ModeratorWorkerMonitor
         <div className="flex items-center gap-2">
           <Server className="h-4 w-4 text-teal-700" />
           <h3 className="text-base font-semibold text-slate-900">
-            {locale === "bn" ? "Worker জব পাইপলাইন (শেষ ২০টি) — A-08" : "Worker Job Pipeline (Last 20) — A-08"}
+            {locale === "bn" ? "Worker জব পাইপলাইন (শেষ ২০টি)" : "Worker Job Pipeline (Last 20)"}
           </h3>
-          <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-bold text-teal-800">
-            <Sparkles className="h-2.5 w-2.5" /> A8-101 · A8-201 · A8-303 · A8-401
-          </span>
         </div>
         <div className="flex items-center gap-2">
           <span
@@ -78,9 +75,6 @@ export const ModeratorWorkerMonitor = React.memo(function ModeratorWorkerMonitor
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <Calendar className="h-4 w-4 text-teal-700" />
-          <span className="inline-flex items-center rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-            A6-401
-          </span>
           <input
             type="month"
             value={demoMonth}

@@ -43,11 +43,8 @@ export const WaitlistPanel = React.memo(function WaitlistPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
           <Clock className="h-4 w-4 text-teal-700" />
-          {locale === "bn" ? "ওয়েটলিস্ট ও বিকল্প রাইড (A-10)" : "Waitlist & Alternatives (A-10)"}
+          {locale === "bn" ? "ওয়েটলিস্ট ও বিকল্প রাইড" : "Waitlist & Alternatives"}
         </h3>
-        <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-bold text-teal-800">
-          <Sparkles className="h-2.5 w-2.5" /> A10-110 · A10-201 · A10-304 · A10-407
-        </span>
       </div>
 
       {/* A10-110: Warm Full-Ride Waitlist Card */}

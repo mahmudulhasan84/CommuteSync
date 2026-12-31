@@ -200,11 +200,8 @@ export const HostRideManager = React.memo(function HostRideManager() {
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <CarFront className="h-4 w-4 text-teal-700" />
-              {locale === "bn" ? "গাড়ি নিবন্ধন (A-02)" : "Register Vehicle (A-02)"}
+              {locale === "bn" ? "গাড়ি নিবন্ধন" : "Register Vehicle"}
             </h3>
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-              <Sparkles className="h-2.5 w-2.5" /> A2-101 · A2-210 · A2-301 · A2-403
-            </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-xs">
@@ -282,7 +279,7 @@ export const HostRideManager = React.memo(function HostRideManager() {
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <CalendarPlus className="h-4 w-4 text-teal-700" />
-              {locale === "bn" ? "রাইড টেমপ্লেট তৈরি (A-02)" : "Create Ride Template (A-02)"}
+              {locale === "bn" ? "রাইড টেমপ্লেট তৈরি" : "Create Ride Template"}
             </h3>
             {maxLimitPoisha !== null && (
               <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
@@ -409,9 +406,6 @@ export const HostRideManager = React.memo(function HostRideManager() {
           <h3 className="text-sm font-semibold text-slate-900">
             {locale === "bn" ? "আমার রাইড (আগামী ৭ দিন)" : "My Rides (Next 7 Days)"}
           </h3>
-          <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-semibold text-teal-800">
-            A-05 · A5-101 · A5-201 · A5-309 · A5-401
-          </span>
         </div>
 
         {/* A2-301 7-Day Calendar Strip */}

@@ -1,8 +1,37 @@
+import crypto from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+function hashDemoPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(password, salt, 64).toString("hex");
+  return `scrypt:${salt}:${derived}`;
+}
+
+async function ensureCredentialAccount(userId: string, email: string, passwordHash: string) {
+  const existing = await prisma.account.findFirst({
+    where: { userId, providerId: "credential" },
+  });
+  if (existing) {
+    await prisma.account.update({
+      where: { id: existing.id },
+      data: { password: passwordHash, accountId: email },
+    });
+  } else {
+    await prisma.account.create({
+      data: {
+        userId,
+        providerId: "credential",
+        accountId: email,
+        password: passwordHash,
+      },
+    });
+  }
+}
+
 async function main() {
+  const demoPasswordHash = hashDemoPassword("CommuteSync@2026");
   // 1. Seed all 7 verified institutions idempotently (H-01)
   const institutionSeeds = [
     {
@@ -67,6 +96,7 @@ async function main() {
       language: "en",
     },
   });
+  await ensureCredentialAccount(moderator.id, moderator.email, demoPasswordHash);
 
   await prisma.membership.upsert({
     where: {
@@ -97,6 +127,7 @@ async function main() {
       language: "en",
     },
   });
+  await ensureCredentialAccount(host.id, host.email, demoPasswordHash);
 
   await prisma.membership.upsert({
     where: {
@@ -127,6 +158,7 @@ async function main() {
       language: "en",
     },
   });
+  await ensureCredentialAccount(passenger.id, passenger.email, demoPasswordHash);
 
   await prisma.membership.upsert({
     where: {

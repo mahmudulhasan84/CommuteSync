@@ -43,6 +43,53 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
   const [matches, setMatches] = useState<MatchItem[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fallbackStatus, setFallbackStatus] = useState<string | null>(null);
+  const [bookingRideId, setBookingRideId] = useState<string | null>(null);
+  const [bookingFeedback, setBookingFeedback] = useState<Record<string, { ok: boolean; msg: string }>>({});
+
+  const handleBookMatch = async (m: MatchItem) => {
+    setBookingRideId(m.rideId);
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          rideId: m.rideId,
+          fromSeq: m.fromSeq,
+          toSeq: m.toSeq,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        setBookingFeedback((prev) => ({
+          ...prev,
+          [m.rideId]: {
+            ok: false,
+            msg: locale === "bn" ? "বুক করতে আগে /login পেজ থেকে লগইন করুন।" : "Please sign in at /login first to book.",
+          },
+        }));
+        return;
+      }
+      if (!res.ok) {
+        setBookingFeedback((prev) => ({
+          ...prev,
+          [m.rideId]: {
+            ok: false,
+            msg: data.error?.message ?? (locale === "bn" ? "বুকিং করা যায়নি।" : "Could not submit booking."),
+          },
+        }));
+        return;
+      }
+      setBookingFeedback((prev) => ({
+        ...prev,
+        [m.rideId]: {
+          ok: true,
+          msg: locale === "bn" ? "বুকিং অনুরোধ পাঠানো হয়েছে ✓" : "Seat request sent ✓",
+        },
+      }));
+    } finally {
+      setBookingRideId(null);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/stops")
@@ -101,10 +148,7 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
         <div>
           <h3 className="text-base font-semibold text-slate-900 flex flex-wrap items-center gap-2">
             <Compass className="h-4 w-4 text-teal-700" />
-            {locale === "bn" ? "রুট ম্যাচিং (A-03)" : "Smart Route Matcher (A-03)"}
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-              <Sparkles className="h-2.5 w-2.5" /> A3-102 · A3-212 · A3-301 · A3-401
-            </span>
+            {locale === "bn" ? "রুট ম্যাচিং" : "Smart Route Matcher"}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {locale === "bn"
@@ -244,9 +288,32 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
                 {matches[0].departureAt &&
                   ` • ${new Date(matches[0].departureAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}`}
               </div>
-              <div className="text-base font-bold text-teal-800 pt-1">
-                {formatPoishaBDT(matches[0].costPoisha, locale)}
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="text-base font-bold text-teal-800">
+                  {formatPoishaBDT(matches[0].costPoisha, locale)}
+                </div>
+                <button
+                  type="button"
+                  disabled={bookingRideId === matches[0].rideId}
+                  onClick={() => void handleBookMatch(matches[0])}
+                  className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60 transition"
+                >
+                  {bookingRideId === matches[0].rideId
+                    ? "..."
+                    : locale === "bn"
+                      ? "আসন বুক করুন"
+                      : "Request Seat"}
+                </button>
               </div>
+              {bookingFeedback[matches[0].rideId] && (
+                <div
+                  className={`text-[11px] font-medium ${
+                    bookingFeedback[matches[0].rideId].ok ? "text-emerald-700" : "text-rose-700"
+                  }`}
+                >
+                  {bookingFeedback[matches[0].rideId].msg}
+                </div>
+              )}
             </div>
 
             {/* Runner-up Matches */}
@@ -254,20 +321,45 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
               {matches.slice(1).map((m) => (
                 <div
                   key={m.rideId}
-                  className="rounded-xl border border-slate-200 bg-white p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  className="rounded-xl border border-slate-200 bg-white p-3 space-y-1.5 text-xs"
                 >
-                  <div>
-                    <div className="font-semibold text-slate-900">
-                      {m.hostName} • {locale === "bn" ? m.routeNameBn : m.routeNameEn}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div className="font-semibold text-slate-900">
+                        {m.hostName} • {locale === "bn" ? m.routeNameBn : m.routeNameEn}
+                      </div>
+                      <div className="text-slate-500 mt-0.5">
+                        {locale === "bn" ? m.reasonBn : m.reasonEn}
+                      </div>
                     </div>
-                    <div className="text-slate-500 mt-0.5">
-                      {locale === "bn" ? m.reasonBn : m.reasonEn}
+                    <div className="flex items-center gap-2.5">
+                      <div className="font-bold text-teal-700">
+                        {locale === "bn" ? `স্কোর ${m.score}` : `Score ${m.score}`} ·{" "}
+                        {formatPoishaBDT(m.costPoisha, locale)}
+                      </div>
+                      <button
+                        type="button"
+                        disabled={bookingRideId === m.rideId}
+                        onClick={() => void handleBookMatch(m)}
+                        className="rounded-lg border border-teal-700 px-2.5 py-1 text-[11px] font-semibold text-teal-800 hover:bg-teal-50 disabled:opacity-60 transition"
+                      >
+                        {bookingRideId === m.rideId
+                          ? "..."
+                          : locale === "bn"
+                            ? "বুক করুন"
+                            : "Request Seat"}
+                      </button>
                     </div>
                   </div>
-                  <div className="font-bold text-teal-700">
-                    {locale === "bn" ? `স্কোর ${m.score}` : `Score ${m.score}`} ·{" "}
-                    {formatPoishaBDT(m.costPoisha, locale)}
-                  </div>
+                  {bookingFeedback[m.rideId] && (
+                    <div
+                      className={`text-[11px] font-medium ${
+                        bookingFeedback[m.rideId].ok ? "text-emerald-700" : "text-rose-700"
+                      }`}
+                    >
+                      {bookingFeedback[m.rideId].msg}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -306,8 +398,8 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
                 onClick={() =>
                   setFallbackStatus(
                     locale === "bn"
-                      ? "Demand Pool (A-11) সেকশনে আপনার গ্রুপ আগ্রহ পাঠানো যাবে।"
-                      : "You can join a CNG Demand Pool in A-11."
+                      ? "Demand Pool সেকশনে আপনার গ্রুপ আগ্রহ পাঠানো যাবে।"
+                      : "You can join a CNG Demand Pool below."
                   )
                 }
                 className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-800"

@@ -49,11 +49,8 @@ export const DemandPoolPanel = React.memo(function DemandPoolPanel() {
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
               <Users className="h-4 w-4 text-teal-700" />
-              {locale === "bn" ? "Demand Pool ও সিএনজি শেয়ার (A-11)" : "Demand Pool & CNG Share (A-11)"}
+              {locale === "bn" ? "Demand Pool ও সিএনজি শেয়ার" : "Demand Pool & CNG Share"}
             </h3>
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-              <Sparkles className="h-2.5 w-2.5" /> D-008 · D-011 · D-030 · D-032
-            </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
             {locale === "bn"

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@commutesync/db";
 import { wakeWorker, type WorkerWakePayload } from "@commutesync/core";
@@ -24,32 +25,60 @@ export interface AuthUserContext {
   gender: "FEMALE" | "MALE" | "OTHER" | "UNSPECIFIED";
 }
 
+function readSessionTokenFromCookie(req: Request): string | null {
+  const cookieHeader = req.headers.get("cookie");
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(";")) {
+    const [k, ...rest] = part.trim().split("=");
+    if (k === "cs_session") {
+      return decodeURIComponent(rest.join("="));
+    }
+  }
+  return null;
+}
+
 /**
- * Temporary stub matching Hameem's `requireUser` contract until H-01 Better Auth lands.
+ * Unified user resolver: prefers Mahmud's real `cs_session` cookie when present,
+ * falling back to `x-user-id` / `x-user-email` headers for automated tests & local preview.
  * Enforces: Login -> VERIFIED -> Role -> Same Institution.
  */
 export async function requireUser(
   req: Request,
   allowedRoles?: Array<"HOST" | "PASSENGER" | "MODERATOR">
 ): Promise<{ user: AuthUserContext } | { response: NextResponse<ApiErrorBody> }> {
+  const rawSessionToken = readSessionTokenFromCookie(req);
+  let sessionUser = null;
+  if (rawSessionToken) {
+    const tokenHash = crypto.createHash("sha256").update(rawSessionToken).digest("hex");
+    const sess = await prisma.session.findUnique({
+      where: { token: tokenHash },
+      include: { user: { include: { memberships: true } } },
+    });
+    if (sess && sess.expiresAt > new Date()) {
+      sessionUser = sess.user;
+    }
+  }
+
   const headerUserId = req.headers.get("x-user-id");
   const headerEmail = req.headers.get("x-user-email");
 
-  const dbUser = headerUserId
-    ? await prisma.user.findUnique({
-        where: { id: headerUserId },
-        include: { memberships: true },
-      })
-    : headerEmail
+  const dbUser = sessionUser
+    ? sessionUser
+    : headerUserId
       ? await prisma.user.findUnique({
-          where: { email: headerEmail },
+          where: { id: headerUserId },
           include: { memberships: true },
         })
-      : await prisma.user.findFirst({
-          where: { status: "VERIFIED" },
-          include: { memberships: true },
-          orderBy: { createdAt: "asc" },
-        });
+      : headerEmail
+        ? await prisma.user.findUnique({
+            where: { email: headerEmail },
+            include: { memberships: true },
+          })
+        : await prisma.user.findFirst({
+            where: { status: "VERIFIED" },
+            include: { memberships: true },
+            orderBy: { createdAt: "asc" },
+          });
 
   if (!dbUser) {
     return { response: apiError("UNAUTHORIZED", "অনুগ্রহ করে আগে লগইন করুন।", 401) };

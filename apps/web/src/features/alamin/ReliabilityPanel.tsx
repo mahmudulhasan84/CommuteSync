@@ -65,11 +65,8 @@ export const ReliabilityPanel = React.memo(function ReliabilityPanel({
         <div className="flex flex-wrap items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-teal-700" />
           <h3 className="text-base font-semibold text-slate-900">
-            {locale === "bn" ? "রিলায়েবিলিটি রেকর্ড (A-12)" : "Reliability Record (A-12)"}
+            {locale === "bn" ? "রিলায়েবিলিটি রেকর্ড" : "Reliability Record"}
           </h3>
-          <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-            <Sparkles className="h-2.5 w-2.5" /> E-002 · E-013 · E-035 · E-042
-          </span>
         </div>
 
         <div className="text-sm font-bold text-teal-800">

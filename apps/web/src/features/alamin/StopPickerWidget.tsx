@@ -152,10 +152,7 @@ export const StopPickerWidget = React.memo(function StopPickerWidget() {
         <div>
           <h3 className="text-base font-semibold text-slate-900 flex flex-wrap items-center gap-2">
             <MapPin className="h-4 w-4 text-teal-700" />
-            {locale === "bn" ? "পাইলট রুট ও স্টপ বাছাই (A-01)" : "Pilot Corridor & Stop Picker (A-01)"}
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-              <Sparkles className="h-2.5 w-2.5" /> A1-101 · A1-209 · A1-302 · A1-401
-            </span>
+            {locale === "bn" ? "পাইলট রুট ও স্টপ বাছাই" : "Pilot Corridor & Stop Picker"}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {activeRoute

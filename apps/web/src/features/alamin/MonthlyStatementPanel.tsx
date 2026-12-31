@@ -94,7 +94,7 @@ export const MonthlyStatementPanel = React.memo(function MonthlyStatementPanel({
         <div>
           <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
             <Receipt className="h-4 w-4 text-teal-700" />
-            {locale === "bn" ? "মাসিক হিসাব ও পরিশোধ (A-06)" : "Monthly Statement & Settlements (A-06)"}
+            {locale === "bn" ? "মাসিক হিসাব ও পরিশোধ" : "Monthly Statement & Settlements"}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {locale === "bn"
@@ -106,9 +106,6 @@ export const MonthlyStatementPanel = React.memo(function MonthlyStatementPanel({
                 : "Current month shown as estimated"}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-semibold text-teal-800">
-          A-06 · A6-101 · A6-201 · A6-301
-        </span>
       </div>
 
       {/* A6-101: Closed vs প্রাক্কলিত Split Card */}

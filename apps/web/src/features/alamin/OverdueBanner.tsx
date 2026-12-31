@@ -112,12 +112,9 @@ export const OverdueBanner = React.memo(function OverdueBanner() {
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           )}
           <span>
-            {locale === "bn" ? "বকেয়া ও সংযোগ স্ট্যাটাস (A-07)" : "Overdue & Access Status (A-07)"}
+            {locale === "bn" ? "বকেয়া ও সংযোগ স্ট্যাটাস" : "Overdue & Access Status"}
           </span>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-semibold text-teal-800">
-          A7-101 · A7-201 · A7-301
-        </span>
       </div>
 
       {/* A7-101: Overdue Lock Banner + ACCEPTED Safe */}

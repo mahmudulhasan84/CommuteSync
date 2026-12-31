@@ -84,12 +84,9 @@ export const ModeratorStopManager = React.memo(function ModeratorStopManager() {
           <MapPinned className="h-4 w-4 text-teal-700" />
           <h3 className="text-base font-semibold text-slate-900">
             {locale === "bn"
-              ? "স্টপ চাহিদা প্রাধান্য কিউ — A-09"
-              : "Stop Priority Queue — A-09"}
+              ? "স্টপ চাহিদা প্রাধান্য কিউ"
+              : "Stop Priority Queue"}
           </h3>
-          <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2.5 py-0.5 text-[10px] font-bold text-teal-800">
-            <Sparkles className="h-2.5 w-2.5" /> A9-104 · A9-209 · A9-307 · A9-407
-          </span>
         </div>
         {msg && <span className="text-xs font-medium text-teal-700">{msg}</span>}
       </div>
@@ -144,7 +141,7 @@ export const ModeratorStopManager = React.memo(function ModeratorStopManager() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-semibold text-slate-800">
-            {locale === "bn" ? "নতুন পিকআপ পয়েন্ট প্রস্তাব (A9-104)" : "Propose New Pickup Point (A9-104)"}
+            {locale === "bn" ? "নতুন পিকআপ পয়েন্ট প্রস্তাব" : "Propose New Pickup Point"}
           </span>
           <span className="rounded bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-semibold">
             Pending Review (approved=false)
