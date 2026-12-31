@@ -30,7 +30,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${jakarta.variable} ${hindSiliguri.variable}`}>
-      <body className="min-h-screen flex flex-col bg-canvas text-ink antialiased">
+      <body suppressHydrationWarning className="min-h-screen flex flex-col bg-canvas text-ink antialiased">
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
