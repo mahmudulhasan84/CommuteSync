@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { CarFront, CalendarPlus, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { CarFront, CalendarPlus, ShieldAlert, CheckCircle2, Sparkles } from "lucide-react";
 import {
   DEFAULT_ACTIVE_WEEKDAYS,
   computeMaxTripCostPoisha,
@@ -195,22 +195,36 @@ export const HostRideManager = React.memo(function HostRideManager() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Vehicle Form */}
+        {/* R-050 High-Density Power Driver: Vehicle Form */}
         <form onSubmit={handleAddVehicle} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <CarFront className="h-4 w-4 text-teal-700" />
-            {locale === "bn" ? "গাড়ি নিবন্ধন (A-02)" : "Register Vehicle (A-02)"}
-          </h3>
-          <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <select
-              value={vType}
-              onChange={(e) => setVType(e.target.value as "CAR" | "MICROBUS" | "CNG")}
-              className="rounded-xl border border-slate-200 px-3 py-2"
-            >
-              <option value="CAR">CAR</option>
-              <option value="MICROBUS">MICROBUS</option>
-              <option value="CNG">CNG</option>
-            </select>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+              <CarFront className="h-4 w-4 text-teal-700" />
+              {locale === "bn" ? "গাড়ি নিবন্ধন (A-02)" : "Register Vehicle (A-02)"}
+            </h3>
+            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+              <Sparkles className="h-2.5 w-2.5" /> R-050
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 text-xs">
+            {(["CAR", "MICROBUS", "CNG"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setVType(t)}
+                className={`rounded-xl border py-2 font-semibold transition ${
+                  vType === t
+                    ? "bg-teal-700 text-white border-teal-700"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 text-xs">
             <input
               required
               value={vModel}
@@ -234,17 +248,26 @@ export const HostRideManager = React.memo(function HostRideManager() {
             />
           </div>
           <div className="flex items-center justify-between gap-3 text-xs">
-            <label className="text-slate-600">
-              {locale === "bn" ? "যাত্রী আসন (চালক বাদে):" : "Passenger Seats (excl. driver):"}
-              <input
-                type="number"
-                min={1}
-                max={15}
-                value={vSeats}
-                onChange={(e) => setVSeats(Number(e.target.value))}
-                className="ml-2 w-16 rounded-lg border border-slate-200 px-2 py-1"
-              />
-            </label>
+            <div className="flex items-center gap-2 text-slate-600">
+              <span>{locale === "bn" ? "যাত্রী আসন (চালক বাদে):" : "Passenger Seats (excl. driver):"}</span>
+              <div className="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setVSeats((s) => Math.max(1, s - 1))}
+                  className="h-7 w-7 rounded-lg border border-slate-200 font-bold hover:bg-slate-50"
+                >
+                  -
+                </button>
+                <span className="w-6 text-center font-bold text-slate-900">{vSeats}</span>
+                <button
+                  type="button"
+                  onClick={() => setVSeats((s) => Math.min(15, s + 1))}
+                  className="h-7 w-7 rounded-lg border border-slate-200 font-bold hover:bg-slate-50"
+                >
+                  +
+                </button>
+              </div>
+            </div>
             <button
               type="submit"
               className="rounded-xl bg-slate-900 px-3.5 py-2 font-medium text-white hover:bg-slate-800 transition"
@@ -254,12 +277,19 @@ export const HostRideManager = React.memo(function HostRideManager() {
           </div>
         </form>
 
-        {/* Ride Template Form */}
+        {/* R-050 Ride Template Form */}
         <form onSubmit={handleSaveTemplate} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
-            <CalendarPlus className="h-4 w-4 text-teal-700" />
-            {locale === "bn" ? "রাইড টেমপ্লেট তৈরি (A-02)" : "Create Ride Template (A-02)"}
-          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+              <CalendarPlus className="h-4 w-4 text-teal-700" />
+              {locale === "bn" ? "রাইড টেমপ্লেট তৈরি (A-02)" : "Create Ride Template (A-02)"}
+            </h3>
+            {maxLimitPoisha !== null && (
+              <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
+                Max Limit: {formatPoishaBDT(maxLimitPoisha)}
+              </span>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-2.5 text-xs">
             <select
               value={selectedVehicleId}

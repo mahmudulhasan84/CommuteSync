@@ -3,7 +3,7 @@
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Search, AlertTriangle, Activity, Send, CheckCircle2 } from "lucide-react";
+import { MapPin, Search, AlertTriangle, Activity, Send, CheckCircle2, Sparkles } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
 import type { MapStopPoint } from "./LeafletMapCanvas";
 
@@ -135,6 +135,9 @@ export const StopPickerWidget = React.memo(function StopPickerWidget() {
           <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
             <MapPin className="h-4 w-4 text-teal-700" />
             {locale === "bn" ? "পাইলট রুট ও স্টপ বাছাই (A-01)" : "Pilot Corridor & Stop Picker (A-01)"}
+            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+              <Sparkles className="h-2.5 w-2.5" /> T-031
+            </span>
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {activeRoute
@@ -203,7 +206,20 @@ export const StopPickerWidget = React.memo(function StopPickerWidget() {
                       isSelected ? "bg-teal-50 text-teal-900 font-medium" : "hover:bg-slate-50 text-slate-700"
                     }`}
                   >
-                    <span>{locale === "bn" ? stop.nameBn : stop.nameEn}</span>
+                    <span className="inline-flex items-center gap-2">
+                      {/* T-031 Pulsing Live Beacon Dot */}
+                      <span className="relative flex h-2.5 w-2.5 shrink-0">
+                        {isSelected && (
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
+                        )}
+                        <span
+                          className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+                            isSelected ? "bg-rose-600" : "bg-teal-600"
+                          }`}
+                        />
+                      </span>
+                      {locale === "bn" ? stop.nameBn : stop.nameEn}
+                    </span>
                     {stop.needsCheck ? (
                       <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                         <AlertTriangle className="h-3 w-3" />
