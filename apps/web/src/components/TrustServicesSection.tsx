@@ -14,7 +14,7 @@ export function TrustServicesSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Comparison table */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <h2 className="text-2xl font-bold tracking-[-0.02em] text-ink sm:text-3xl">
               {t(copy.trust.title, locale)}
             </h2>
@@ -57,7 +57,7 @@ export function TrustServicesSection() {
           </div>
 
           {/* Decoupled Background Services Diagram */}
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="rounded-2xl border border-line bg-canvas p-5 sm:p-6">
               <h3 className="text-lg font-bold text-ink">
                 {t(copy.trust.servicesTitle, locale)}

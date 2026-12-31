@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/lib/language-context";
+import { OfflineNotice } from "@/features/mahmud/components/OfflineNotice";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
   title: "CommuteSync — Verified Campus & Office Carpooling",
   description:
     "Safe, routine daily carpooling for verified university students and corporate employees along shared Dhaka corridors with automated monthly cost splitting.",
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({
@@ -31,7 +33,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${jakarta.variable} ${hindSiliguri.variable}`}>
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-canvas text-ink antialiased">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          {children}
+          <OfflineNotice />
+        </LanguageProvider>
       </body>
     </html>
   );

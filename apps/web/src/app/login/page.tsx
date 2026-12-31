@@ -1,0 +1,130 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import { useLanguage } from "@/lib/language-context";
+
+export default function LoginPage() {
+  const { locale } = useLanguage();
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error?.message ?? (locale === "en" ? "Login failed." : "লগইন ব্যর্থ হয়েছে।"));
+        return;
+      }
+      const status = data?.user?.status;
+      const roles: string[] = Array.isArray(data?.user?.roles) ? data.user.roles : [];
+      if (status === "PENDING") {
+        router.push("/pending-verification");
+      } else if (roles.includes("MODERATOR")) {
+        router.push("/dashboard/moderator");
+      } else if (roles.includes("HOST")) {
+        router.push("/dashboard/host");
+      } else {
+        router.push("/dashboard/rider");
+      }
+    } catch {
+      setError(locale === "en" ? "Network error. Please retry." : "ইন্টারনেট সমস্যা। আবার চেষ্টা করো।");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <Navbar />
+      <main className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-14">
+        <div className="w-full rounded-2xl border border-line bg-surface p-6 sm:p-8">
+          <h1 className="text-2xl font-bold text-ink">
+            {locale === "en" ? "Sign in to CommuteSync" : "CommuteSync-এ লগইন করো"}
+          </h1>
+          <p className="mt-1.5 text-sm text-ink-secondary">
+            {locale === "en"
+              ? "Use your verified institutional email and password."
+              : "তোমার ভেরিফায়েড প্রাতিষ্ঠানিক ইমেইল ও পাসওয়ার্ড দাও।"}
+          </p>
+
+          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold text-ink-secondary">
+                {locale === "en" ? "Institutional email" : "প্রাতিষ্ঠানিক ইমেইল"}
+              </span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-10 w-full rounded-lg border border-line-strong bg-canvas px-3 text-sm text-ink"
+              />
+            </label>
+
+            <label className="block">
+              <span className="mb-1.5 block text-xs font-semibold text-ink-secondary">
+                {locale === "en" ? "Password" : "পাসওয়ার্ড"}
+              </span>
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-10 w-full rounded-lg border border-line-strong bg-canvas px-3 text-sm text-ink"
+              />
+            </label>
+
+            {error && (
+              <p className="rounded-lg bg-amber-soft px-3 py-2 text-xs font-medium text-amber-brand">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-emerald-brand text-sm font-semibold text-white transition-colors hover:bg-emerald-dark disabled:opacity-60 cursor-pointer"
+            >
+              {loading
+                ? locale === "en"
+                  ? "Signing in..."
+                  : "লগইন হচ্ছে..."
+                : locale === "en"
+                ? "Sign in"
+                : "লগইন"}
+            </button>
+          </form>
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
+            <Link href="/reset-password" className="font-medium hover:text-ink hover:underline">
+              {locale === "en" ? "Forgot password?" : "পাসওয়ার্ড ভুলে গেছ?"}
+            </Link>
+            <span>
+              {locale === "en" ? "New? " : "নতুন? "}
+              <Link href="/register" className="font-semibold text-emerald-brand hover:underline">
+                {locale === "en" ? "Create account" : "রেজিস্টার করো"}
+              </Link>
+            </span>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

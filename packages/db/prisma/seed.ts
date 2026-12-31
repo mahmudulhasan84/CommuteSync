@@ -3,26 +3,57 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  // 1. Seed verified institutions (H-01)
-  const buet = await prisma.institution.upsert({
-    where: { domain: "buet.ac.bd" },
-    update: {},
-    create: {
+  // 1. Seed all 7 verified institutions idempotently (H-01)
+  const institutionSeeds = [
+    {
       name: "Bangladesh University of Engineering & Technology (BUET)",
       domain: "buet.ac.bd",
-      type: "CAMPUS",
+      type: "CAMPUS" as const,
     },
-  });
-
-  const bracBank = await prisma.institution.upsert({
-    where: { domain: "bracbank.com" },
-    update: {},
-    create: {
+    {
+      name: "University of Dhaka (DU)",
+      domain: "du.ac.bd",
+      type: "CAMPUS" as const,
+    },
+    {
+      name: "North South University (NSU)",
+      domain: "northsouth.edu",
+      type: "CAMPUS" as const,
+    },
+    {
+      name: "BRAC University",
+      domain: "g.bracu.ac.bd",
+      type: "CAMPUS" as const,
+    },
+    {
+      name: "Grameenphone Ltd.",
+      domain: "grameenphone.com",
+      type: "CORPORATE" as const,
+    },
+    {
       name: "BRAC Bank PLC",
       domain: "bracbank.com",
-      type: "CORPORATE",
+      type: "CORPORATE" as const,
     },
-  });
+    {
+      name: "bKash Limited",
+      domain: "bkash.com",
+      type: "CORPORATE" as const,
+    },
+  ];
+
+  const byDomain = new Map<string, { id: string }>();
+  for (const inst of institutionSeeds) {
+    const row = await prisma.institution.upsert({
+      where: { domain: inst.domain },
+      update: {},
+      create: inst,
+    });
+    byDomain.set(inst.domain, row);
+  }
+
+  const buet = byDomain.get("buet.ac.bd")!;
+  const bracBank = byDomain.get("bracbank.com")!;
 
   // 2. Seed baseline users (Host, Passenger, Moderator)
   const moderator = await prisma.user.upsert({

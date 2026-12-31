@@ -29,6 +29,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== "undefined") {
       window.localStorage.setItem("commutesync-locale", next);
       document.documentElement.lang = next;
+      // Silently persist language preference only when user has a cached session hint (H-14)
+      if (window.sessionStorage.getItem("cs-auth") === "1") {
+        fetch("/api/auth/me", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language: next }),
+        }).catch(() => {});
+      }
     }
   };
 

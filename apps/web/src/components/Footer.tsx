@@ -60,8 +60,13 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#routes" className="hover:text-emerald-brand transition-colors">
-                  {locale === "en" ? "Route & stop matcher" : "রুট ও স্টপেজ ম্যাচিং"}
+                <Link href="/privacy" className="hover:text-emerald-brand transition-colors">
+                  {locale === "en" ? "Privacy & Terms" : "গোপনীয়তা ও শর্তাবলি"}
+                </Link>
+              </li>
+              <li>
+                <Link href="/login" className="hover:text-emerald-brand transition-colors">
+                  {locale === "en" ? "Sign in / Register" : "লগইন / রেজিস্টার"}
                 </Link>
               </li>
               <li>
