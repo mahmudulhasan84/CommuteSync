@@ -10,20 +10,15 @@ import { getPreviousDhakaMonth, isAuthorizedCronRequest } from "@commutesync/cor
 export async function POST(req: Request) {
   const cronSecret = process.env.CRON_SECRET;
   const provided = req.headers.get("x-cron-secret");
-  const hasExplicitUserHeader = Boolean(
-    req.headers.get("x-user-email") || req.headers.get("x-user-id")
-  );
 
   let authorized = isAuthorizedCronRequest(provided, cronSecret);
 
-  if (!authorized && hasExplicitUserHeader) {
-    const auth = await requireUser(req, ["MODERATOR"]);
-    if ("response" in auth) return auth.response;
-    authorized = true;
-  }
-
   if (!authorized) {
-    return apiError("UNAUTHORIZED_CRON", "অননুমোদিত ক্রন অনুরোধ (CRON_SECRET ভুল)।", 401);
+    const auth = await requireUser(req, ["MODERATOR"]);
+    if ("response" in auth) {
+      return apiError("UNAUTHORIZED_CRON", "অননুমোদিত ক্রন অনুরোধ (সঠিক সেশন বা CRON_SECRET প্রয়োজন)।", 401);
+    }
+    authorized = true;
   }
 
   const body = (await req.json().catch(() => ({}))) as { month?: string };

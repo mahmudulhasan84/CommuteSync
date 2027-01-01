@@ -15,9 +15,7 @@ export const OverdueBanner = React.memo(function OverdueBanner() {
   const [amountPoisha, setAmountPoisha] = useState(0);
 
   useEffect(() => {
-    fetch("/api/overdue", {
-      headers: { "x-user-email": "passenger@bracbank.com" },
-    })
+    fetch("/api/overdue")
       .then((r) => r.json())
       .then((data) => {
         setOverdue(Boolean(data.overdue));

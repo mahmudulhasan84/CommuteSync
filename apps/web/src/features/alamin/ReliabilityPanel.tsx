@@ -37,17 +37,16 @@ export const ReliabilityPanel = React.memo(function ReliabilityPanel({
   const [events, setEvents] = useState<ReliabilitySourceItem[]>([]);
   const [showSources, setShowSources] = useState(false);
 
-  const email = role === "HOST" ? "tanvir@bracbank.com" : "passenger@bracbank.com";
-
   useEffect(() => {
-    fetch("/api/reliability", { headers: { "x-user-email": email } })
-      .then((r) => r.json())
+    fetch("/api/reliability")
+      .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
+        if (!data) return;
         setSummary(data.summary ?? null);
         setEvents(data.events ?? []);
       })
       .catch(() => {});
-  }, [email]);
+  }, []);
 
   if (!summary) return null;
 

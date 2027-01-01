@@ -80,9 +80,7 @@ export const HostRideManager = React.memo(function HostRideManager() {
   const [womenOnly, setWomenOnly] = useState(false);
 
   const loadData = useCallback(async () => {
-    const res = await fetch("/api/rides/templates", {
-      headers: { "x-user-email": "tanvir@bracbank.com" },
-    });
+    const res = await fetch("/api/rides/templates");
     if (!res.ok) return;
     const data = await res.json();
     setVehicles(data.vehicles ?? []);
@@ -111,7 +109,6 @@ export const HostRideManager = React.memo(function HostRideManager() {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-user-email": "tanvir@bracbank.com",
       },
       body: JSON.stringify({
         type: vType,
@@ -141,7 +138,6 @@ export const HostRideManager = React.memo(function HostRideManager() {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-user-email": "tanvir@bracbank.com",
       },
       body: JSON.stringify({
         vehicleId: selectedVehicleId,
@@ -428,7 +424,6 @@ export const HostRideManager = React.memo(function HostRideManager() {
                             method: "POST",
                             headers: {
                               "content-type": "application/json",
-                              "x-user-email": "tanvir@bracbank.com",
                             },
                             body: JSON.stringify({ attendance }),
                           });

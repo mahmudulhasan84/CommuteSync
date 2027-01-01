@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@commutesync/db";
-import { apiError, enqueueWorkerJob } from "@/features/alamin/server/api-helpers";
+import { apiError, enqueueWorkerJob, requireUser } from "@/features/alamin/server/api-helpers";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const auth = await requireUser(req, ["MODERATOR"]);
+  if ("response" in auth) return auth.response;
+
   let workerHealthy = false;
   const wakeUrl = process.env.WORKER_WAKE_URL ?? "http://localhost:4000/wake";
   const healthUrl = wakeUrl.replace(/\/wake$/, "/health");
@@ -42,6 +45,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const auth = await requireUser(req, ["MODERATOR"]);
+  if ("response" in auth) return auth.response;
+
   try {
     const body = (await req.json().catch(() => ({}))) as { simulateFail?: boolean };
     const result = await enqueueWorkerJob("test.ping", {

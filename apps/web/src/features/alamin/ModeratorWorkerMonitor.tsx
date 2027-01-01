@@ -22,9 +22,7 @@ export const ModeratorWorkerMonitor = React.memo(function ModeratorWorkerMonitor
   const [cronMsg, setCronMsg] = useState<string | null>(null);
 
   const loadJobs = useCallback(async () => {
-    const res = await fetch("/api/worker/jobs", {
-      headers: { "x-user-email": "moderator@buet.ac.bd" },
-    });
+    const res = await fetch("/api/worker/jobs");
     if (!res.ok) return;
     const data = await res.json();
     setHealthy(Boolean(data.workerHealthy));
@@ -90,7 +88,6 @@ export const ModeratorWorkerMonitor = React.memo(function ModeratorWorkerMonitor
               method: "POST",
               headers: {
                 "content-type": "application/json",
-                "x-user-email": "moderator@buet.ac.bd",
               },
               body: JSON.stringify({ month: demoMonth }),
             });

@@ -21,9 +21,7 @@ export const ModeratorStopManager = React.memo(function ModeratorStopManager() {
   const [msg, setMsg] = useState<string | null>(null);
 
   const loadStops = useCallback(async () => {
-    const res = await fetch("/api/stops?includePending=true", {
-      headers: { "x-user-email": "moderator@buet.ac.bd" },
-    });
+    const res = await fetch("/api/stops?includePending=true");
     if (!res.ok) return;
     const data = await res.json();
     setStops(data.stops ?? []);
@@ -39,7 +37,6 @@ export const ModeratorStopManager = React.memo(function ModeratorStopManager() {
       method: "PATCH",
       headers: {
         "content-type": "application/json",
-        "x-user-email": "moderator@buet.ac.bd",
       },
       body: JSON.stringify({ id: s.id, isApproved: approve }),
     });

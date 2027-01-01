@@ -19,7 +19,7 @@ export const WaitlistPanel = React.memo(function WaitlistPanel() {
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/api/waitlist", { headers: { "x-user-email": "passenger@bracbank.com" } })
+    fetch("/api/waitlist")
       .then((r) => r.json())
       .then((data) => {
         setEntries(data.entries ?? []);

@@ -29,19 +29,15 @@ export const MonthlyStatementPanel = React.memo(function MonthlyStatementPanel({
   const [settlements, setSettlements] = useState<SettlementItem[]>([]);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  const email = role === "HOST" ? "tanvir@bracbank.com" : "passenger@bracbank.com";
-
   const loadStatements = useCallback(async () => {
-    const res = await fetch("/api/statements", {
-      headers: { "x-user-email": email },
-    });
+    const res = await fetch("/api/statements");
     if (!res.ok) return;
     const data = await res.json();
     setCurrentMonth(data.currentMonth ?? "");
     setEstimatedPayable(data.estimatedCurrentMonth?.totalPayablePoisha ?? 0);
     setEstimatedReceivable(data.estimatedCurrentMonth?.totalReceivablePoisha ?? 0);
     setSettlements(data.settlements ?? []);
-  }, [email]);
+  }, []);
 
   useEffect(() => {
     void loadStatements();
@@ -56,7 +52,6 @@ export const MonthlyStatementPanel = React.memo(function MonthlyStatementPanel({
       method: "POST",
       headers: {
         "content-type": "application/json",
-        "x-user-email": email,
       },
       body: JSON.stringify({
         action,

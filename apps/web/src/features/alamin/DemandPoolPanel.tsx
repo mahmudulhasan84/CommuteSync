@@ -21,9 +21,7 @@ export const DemandPoolPanel = React.memo(function DemandPoolPanel() {
   const [fareTaka, setFareTaka] = useState(200);
 
   const loadPools = useCallback(async () => {
-    const res = await fetch("/api/demand-pools", {
-      headers: { "x-user-email": "passenger@bracbank.com" },
-    });
+    const res = await fetch("/api/demand-pools");
     if (!res.ok) return;
     const data = await res.json();
     setPools(data.pools ?? []);
@@ -179,7 +177,6 @@ export const DemandPoolPanel = React.memo(function DemandPoolPanel() {
                         method: "PATCH",
                         headers: {
                           "content-type": "application/json",
-                          "x-user-email": "passenger@bracbank.com",
                         },
                         body: JSON.stringify({ action: "LEAVE", poolId: p.id }),
                       });
@@ -196,7 +193,6 @@ export const DemandPoolPanel = React.memo(function DemandPoolPanel() {
                         method: "PATCH",
                         headers: {
                           "content-type": "application/json",
-                          "x-user-email": "passenger@bracbank.com",
                         },
                         body: JSON.stringify({ action: "ACCEPT", poolId: p.id }),
                       });

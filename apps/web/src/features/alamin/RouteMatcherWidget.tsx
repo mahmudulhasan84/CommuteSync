@@ -68,7 +68,6 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "x-user-email": "passenger@bracbank.com",
         },
         body: JSON.stringify({
           fromStopId,

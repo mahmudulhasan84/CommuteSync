@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@commutesync/db";
 import { wakeWorker, type WorkerWakePayload } from "@commutesync/core";
 import PgBoss from "pg-boss";
+import { getSessionUser } from "@/features/mahmud/lib/server/session";
 
 export interface ApiErrorBody {
   error: {
@@ -25,50 +25,44 @@ export interface AuthUserContext {
 }
 
 /**
- * Temporary stub matching Hameem's `requireUser` contract until H-01 Better Auth lands.
- * Enforces: Login -> VERIFIED -> Role -> Same Institution.
+ * Shared auth guard backed by the real `cs_session` HttpOnly cookie.
+ * Never trusts client-supplied `x-user-id` / `x-user-email` headers and
+ * never falls back to another database user.
+ * Enforces: Login -> NOT SUSPENDED -> VERIFIED -> Institution -> Role.
  */
 export async function requireUser(
-  req: Request,
+  _req: Request,
   allowedRoles?: Array<"HOST" | "PASSENGER" | "MODERATOR">
 ): Promise<{ user: AuthUserContext } | { response: NextResponse<ApiErrorBody> }> {
-  const headerUserId = req.headers.get("x-user-id");
-  const headerEmail = req.headers.get("x-user-email");
+  const sessionUser = await getSessionUser();
 
-  const dbUser = headerUserId
-    ? await prisma.user.findUnique({
-        where: { id: headerUserId },
-        include: { memberships: true },
-      })
-    : headerEmail
-      ? await prisma.user.findUnique({
-          where: { email: headerEmail },
-          include: { memberships: true },
-        })
-      : await prisma.user.findFirst({
-          where: { status: "VERIFIED" },
-          include: { memberships: true },
-          orderBy: { createdAt: "asc" },
-        });
-
-  if (!dbUser) {
+  if (!sessionUser) {
     return { response: apiError("UNAUTHORIZED", "অনুগ্রহ করে আগে লগইন করুন।", 401) };
   }
 
-  if (dbUser.status !== "VERIFIED") {
+  if (sessionUser.status === "SUSPENDED") {
+    return {
+      response: apiError("SUSPENDED", "আপনার অ্যাকাউন্টটি সাময়িকভাবে স্থগিত করা হয়েছে।", 403),
+    };
+  }
+
+  if (sessionUser.status !== "VERIFIED") {
     return {
       response: apiError("UNVERIFIED", "আপনার অ্যাকাউন্ট এখনো ভেরিফাইড নয়।", 403),
     };
   }
 
-  const membership = dbUser.memberships[0];
-  if (!membership) {
+  if (!sessionUser.institutionId) {
     return {
       response: apiError("NO_INSTITUTION", "কোনো প্রতিষ্ঠানের সদস্যপদ পাওয়া যায়নি।", 403),
     };
   }
 
-  if (allowedRoles && !allowedRoles.includes(membership.role)) {
+  const matchedRole = allowedRoles
+    ? allowedRoles.find((role) => sessionUser.roles.includes(role))
+    : (sessionUser.roles[0] as AuthUserContext["role"] | undefined);
+
+  if (!matchedRole) {
     return {
       response: apiError("FORBIDDEN", "এই কাজের জন্য আপনার অনুমতি নেই।", 403),
     };
@@ -76,13 +70,13 @@ export async function requireUser(
 
   return {
     user: {
-      id: dbUser.id,
-      email: dbUser.email,
-      name: dbUser.name,
-      status: dbUser.status,
-      role: membership.role,
-      institutionId: membership.institutionId,
-      gender: dbUser.gender,
+      id: sessionUser.userId,
+      email: sessionUser.email,
+      name: sessionUser.name,
+      status: sessionUser.status,
+      role: matchedRole,
+      institutionId: sessionUser.institutionId,
+      gender: sessionUser.gender,
     },
   };
 }
