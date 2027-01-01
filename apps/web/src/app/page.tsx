@@ -2,10 +2,10 @@ import React from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
-import { RouteMatcherSection } from "@/components/RouteMatcherSection";
-import { TrustServicesSection } from "@/components/TrustServicesSection";
 import { CostCalculatorSection } from "@/components/CostCalculatorSection";
+import { TrustServicesSection } from "@/components/TrustServicesSection";
 import { RolePreviewSection } from "@/components/RolePreviewSection";
+import { RouteMatcherSection } from "@/components/RouteMatcherSection";
 
 export default function HomePage() {
   return (
@@ -13,10 +13,10 @@ export default function HomePage() {
       <Navbar />
       <main className="flex-1">
         <HeroSection />
-        <RouteMatcherSection />
-        <TrustServicesSection />
         <CostCalculatorSection />
+        <TrustServicesSection />
         <RolePreviewSection />
+        <RouteMatcherSection />
       </main>
       <Footer />
     </div>

@@ -13,6 +13,9 @@
   --accent-emerald-soft: #ecfdf5;
   --accent-amber: #d97706;
   --accent-amber-soft: #fef3c7;
+  --accent-orange: #ea580c;
+  --accent-orange-dark: #c2410c;
+  --accent-orange-soft: #fff7ed;
   --border-subtle: #dce6e5;
   --border-strong: #bfd0ce;
 }
@@ -30,6 +33,9 @@
   --color-emerald-soft: var(--accent-emerald-soft);
   --color-amber-brand: var(--accent-amber);
   --color-amber-soft: var(--accent-amber-soft);
+  --color-orange-cta: var(--accent-orange);
+  --color-orange-cta-dark: var(--accent-orange-dark);
+  --color-orange-soft: var(--accent-orange-soft);
   --color-line: var(--border-subtle);
   --color-line-strong: var(--border-strong);
   --font-sans: var(--font-jakarta), var(--font-hind-siliguri), system-ui, sans-serif;
