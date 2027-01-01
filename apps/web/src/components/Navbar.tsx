@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Globe, Menu, X, ShieldCheck, LogIn, LogOut } from "lucide-react";
 import { BrandMark } from "./BrandMark";
+import { NotificationPanel } from "@/features/mahmud/components/NotificationPanel";
 import { useLanguage } from "@/lib/language-context";
 import { copy, t } from "@/lib/i18n";
 
@@ -107,14 +108,9 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5 group">
           <BrandMark className="h-8 w-8 transition-transform group-hover:scale-105" />
-          <div className="leading-tight">
-            <span className="block text-[17px] font-bold tracking-tight text-ink">
-              CommuteSync
-            </span>
-            <span className="hidden text-[11px] font-medium text-ink-muted sm:block">
-              {t(copy.brand.tagline, locale)}
-            </span>
-          </div>
+          <span className="text-[17px] font-bold tracking-tight text-ink">
+            CommuteSync
+          </span>
         </Link>
 
         <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
@@ -146,6 +142,7 @@ export function Navbar() {
 
           {user ? (
             <>
+              <NotificationPanel compact />
               <Link
                 href={dashboardHref}
                 className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-emerald-soft/60 px-2.5 text-xs font-semibold text-emerald-dark transition-colors hover:bg-emerald-soft"

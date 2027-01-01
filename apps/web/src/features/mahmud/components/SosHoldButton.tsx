@@ -7,6 +7,7 @@ import { SOS_SENT_MESSAGE_BN } from "../lib/messages";
 interface SosHoldButtonProps {
   locale: "en" | "bn";
   onTrigger?: (coords: { lat?: number; lng?: number }) => void;
+  variant?: "default" | "sidebar";
 }
 
 /**
@@ -15,7 +16,11 @@ interface SosHoldButtonProps {
  * - Never blocks on geolocation denial
  * - Shows 999 dial shortcut immediately; NEVER promises "help is on the way"
  */
-export function SosHoldButton({ locale, onTrigger }: SosHoldButtonProps) {
+export function SosHoldButton({
+  locale,
+  onTrigger,
+  variant = "default",
+}: SosHoldButtonProps) {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [holding, setHolding] = useState(false);
   const [sent, setSent] = useState(false);
@@ -48,6 +53,56 @@ export function SosHoldButton({ locale, onTrigger }: SosHoldButtonProps) {
     }
     setHolding(false);
   };
+
+  if (variant === "sidebar") {
+    return (
+      <div className="rounded-xl border border-red-100 bg-red-50/70 p-2.5">
+        <button
+          type="button"
+          onPointerDown={startHold}
+          onPointerUp={cancelHold}
+          onPointerLeave={cancelHold}
+          onPointerCancel={cancelHold}
+          className={`flex h-9 w-full items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-white transition-colors cursor-pointer select-none ${
+            sent
+              ? "bg-amber-brand"
+              : holding
+              ? "bg-red-700"
+              : "bg-red-600 hover:bg-red-700"
+          }`}
+        >
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">
+            {sent
+              ? locale === "en"
+                ? "Alert sent"
+                : "পাঠানো হয়েছে"
+              : holding
+              ? locale === "en"
+                ? "Keep holding..."
+                : "ধরে রাখো..."
+              : locale === "en"
+              ? "SOS · Hold 2s"
+              : "SOS · ২ সে. চাপো"}
+          </span>
+        </button>
+        <a
+          href="tel:999"
+          className="mt-1.5 flex items-center justify-center gap-1 text-[11px] font-semibold text-red-700 hover:underline"
+        >
+          <PhoneCall className="h-3 w-3" />
+          <span>{locale === "en" ? "999 Emergency" : "৯৯৯ জরুরি সেবা"}</span>
+        </a>
+        {sent && (
+          <p className="mt-1.5 text-[10px] leading-snug text-red-800">
+            {locale === "en"
+              ? "Recorded. Call 999 for emergencies."
+              : "সতর্কবার্তা সেভ হয়েছে। জরুরি হলে ৯৯৯-এ কল করো।"}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-xl border border-line bg-surface p-4">

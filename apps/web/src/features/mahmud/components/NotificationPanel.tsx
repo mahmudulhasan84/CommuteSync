@@ -16,7 +16,7 @@ interface NotificationRow {
 /**
  * H-07: Notification drawer/list that polls every 30s ONLY when tab is visible.
  */
-export function NotificationPanel() {
+export function NotificationPanel({ compact = false }: { compact?: boolean }) {
   const { locale } = useLanguage();
   const [items, setItems] = useState<NotificationRow[]>([]);
   const [open, setOpen] = useState(false);
@@ -98,15 +98,25 @@ export function NotificationPanel() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink hover:bg-tint cursor-pointer"
+        aria-label={locale === "en" ? "Notifications" : "নোটিফিকেশন"}
+        className={
+          compact
+            ? "relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary transition-colors hover:border-line-strong hover:text-ink cursor-pointer"
+            : "inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink hover:bg-tint cursor-pointer"
+        }
       >
-        <Bell className="h-3.5 w-3.5 text-teal-brand" />
-        <span>{locale === "en" ? "Notifications" : "নোটিফিকেশন"}</span>
-        {unreadCount > 0 && (
-          <span className="rounded-full bg-emerald-brand px-1.5 py-0.5 text-[10px] text-white tabular-nums">
-            {unreadCount}
-          </span>
+        <Bell className={compact ? "h-4 w-4" : "h-3.5 w-3.5 text-teal-brand"} />
+        {!compact && (
+          <span>{locale === "en" ? "Notifications" : "নোটিফিকেশন"}</span>
         )}
+        {unreadCount > 0 &&
+          (compact ? (
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-brand ring-2 ring-surface" />
+          ) : (
+            <span className="rounded-full bg-emerald-brand px-1.5 py-0.5 text-[10px] text-white tabular-nums">
+              {unreadCount}
+            </span>
+          ))}
       </button>
 
       {open && (

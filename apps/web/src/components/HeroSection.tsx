@@ -25,7 +25,7 @@ export function HeroSection() {
   const openSeats = sampleHost.seatsTotal - sampleHost.seatsTaken;
 
   return (
-    <section className="relative border-b border-line bg-surface">
+    <section className="relative border-b border-line bg-canvas transit-paper-grid">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left editorial pitch */}
@@ -40,17 +40,17 @@ export function HeroSection() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/verify"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-emerald-brand px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-dark"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-brand px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-dark"
               >
                 <ShieldCheck className="h-4 w-4" />
                 <span>{t(copy.hero.primaryCta, locale)}</span>
               </Link>
-              <Link
-                href="/dashboard/rider"
-                className="inline-flex h-11 items-center justify-center rounded-lg border border-line-strong bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-tint"
+              <a
+                href="#routes"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-line-strong bg-surface px-5 text-sm font-semibold text-ink transition-colors hover:bg-tint"
               >
                 {t(copy.hero.secondaryCta, locale)}
-              </Link>
+              </a>
             </div>
 
             <ul className="mt-8 grid gap-3 border-t border-line pt-6 sm:grid-cols-3">
