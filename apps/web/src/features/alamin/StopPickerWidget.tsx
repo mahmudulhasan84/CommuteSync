@@ -3,7 +3,7 @@
 import React, { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Search, AlertTriangle, Activity, Send, CheckCircle2, Sparkles } from "lucide-react";
+import { MapPin, Search, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
 import type { MapStopPoint } from "./LeafletMapCanvas";
 
@@ -32,15 +32,6 @@ interface RouteRow {
   stops: RouteStopRow[];
 }
 
-interface JobRow {
-  id: string;
-  name: string;
-  state: string;
-  created_on: string;
-  completed_on: string | null;
-  retry_count: number;
-}
-
 export const StopPickerWidget = React.memo(function StopPickerWidget() {
   const { locale } = useLanguage();
   const [query, setQuery] = useState("");
@@ -51,11 +42,6 @@ export const StopPickerWidget = React.memo(function StopPickerWidget() {
   const [selectedRouteCode, setSelectedRouteCode] = useState<string>("TO-KURIL-MALIBAG");
   const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
 
-  const [workerHealthy, setWorkerHealthy] = useState<boolean>(false);
-  const [recentJobs, setRecentJobs] = useState<JobRow[]>([]);
-  const [sendingJob, setSendingJob] = useState(false);
-  const [jobMessage, setJobMessage] = useState<string | null>(null);
-
   const fetchStops = useCallback(async (q: string) => {
     const res = await fetch(`/api/stops?q=${encodeURIComponent(q)}`);
     if (!res.ok) return;
@@ -65,21 +51,9 @@ export const StopPickerWidget = React.memo(function StopPickerWidget() {
     setRoutes(data.routes ?? []);
   }, []);
 
-  const fetchWorkerStatus = useCallback(async () => {
-    const res = await fetch("/api/worker/test");
-    if (!res.ok) return;
-    const data = await res.json();
-    setWorkerHealthy(Boolean(data.workerHealthy));
-    setRecentJobs(data.recentJobs ?? []);
-  }, []);
-
   useEffect(() => {
     void fetchStops(deferredQuery);
   }, [deferredQuery, fetchStops]);
-
-  useEffect(() => {
-    void fetchWorkerStatus();
-  }, [fetchWorkerStatus]);
 
   const activeRoute = useMemo(
     () => routes.find((r) => r.code === selectedRouteCode) ?? routes[0] ?? null,
@@ -100,29 +74,6 @@ export const StopPickerWidget = React.memo(function StopPickerWidget() {
     return stops;
   }, [query, stops, activeRoute]);
 
-  const handleSendTestJob = async () => {
-    setSendingJob(true);
-    setJobMessage(null);
-    try {
-      const res = await fetch("/api/worker/test", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({}),
-      });
-      const data = await res.json();
-      if (data.ok) {
-        setJobMessage(
-          locale === "bn"
-            ? `জব কিউতে পাঠানো হয়েছে (${data.mode === "worker_wake" ? "Worker সক্রিয়" : "Worker ঘুমন্ত — DB কিউতে অপেক্ষমাণ"})`
-            : `Test job queued (${data.mode === "worker_wake" ? "Worker awake" : "Queued in DB while worker asleep"})`
-        );
-      }
-      await fetchWorkerStatus();
-    } finally {
-      setSendingJob(false);
-    }
-  };
-
   return (
     <motion.section
       initial={{ opacity: 0, y: 12 }}
@@ -134,10 +85,7 @@ export const StopPickerWidget = React.memo(function StopPickerWidget() {
         <div>
           <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
             <MapPin className="h-4 w-4 text-teal-700" />
-            {locale === "bn" ? "পাইলট রুট ও স্টপ বাছাই (A-01)" : "Pilot Corridor & Stop Picker (A-01)"}
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-              <Sparkles className="h-2.5 w-2.5" /> T-031
-            </span>
+            {locale === "bn" ? "পাইলট রুট ও স্টপ বাছাই" : "Pilot Corridor & Stop Picker"}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {activeRoute
@@ -221,9 +169,9 @@ export const StopPickerWidget = React.memo(function StopPickerWidget() {
                       {locale === "bn" ? stop.nameBn : stop.nameEn}
                     </span>
                     {stop.needsCheck ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                        <AlertTriangle className="h-3 w-3" />
-                        needsCheck
+                      <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                        <AlertTriangle className="h-3 w-3 shrink-0" />
+                        {locale === "bn" ? "যাচাই বাকি" : "Pending"}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-[11px] text-teal-700">
@@ -239,53 +187,10 @@ export const StopPickerWidget = React.memo(function StopPickerWidget() {
           {needsCheck.length > 0 && (
             <div className="rounded-xl bg-amber-50/70 border border-amber-200 px-3 py-2 text-[11px] text-amber-800">
               {locale === "bn"
-                ? `${needsCheck.length}টি স্টপের স্থানাঙ্ক (needsCheck) ম্যাপে মিলিয়ে যাচাই করা বাকি আছে।`
-                : `${needsCheck.length} stops are flagged needsCheck for coordinate verification on the map.`}
+                ? `${needsCheck.length}টি স্টপের স্থানাঙ্ক ম্যাপে মিলিয়ে যাচাই করা বাকি আছে।`
+                : `${needsCheck.length} stops are pending coordinate verification on the map.`}
             </div>
           )}
-        </div>
-      </div>
-
-      {/* Worker Queue & Health Bridge */}
-      <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs">
-          <Activity className={`h-4 w-4 ${workerHealthy ? "text-emerald-600" : "text-amber-500"}`} />
-          <span className="font-medium text-slate-700">
-            {locale === "bn" ? "Worker অবস্থা:" : "Worker Status:"}
-          </span>
-          <span
-            className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
-              workerHealthy
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-amber-50 text-amber-700 border border-amber-200"
-            }`}
-          >
-            {workerHealthy
-              ? locale === "bn"
-                ? "সক্রিয়"
-                : "Online"
-              : locale === "bn"
-                ? "ঘুমন্ত (DB কিউ চালু)"
-                : "Asleep (DB queue active)"}
-          </span>
-          {recentJobs.length > 0 && (
-            <span className="text-[11px] text-slate-500">
-              • {locale === "bn" ? "সর্বশেষ জব:" : "Latest job:"} {recentJobs[0].name} ({recentJobs[0].state})
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {jobMessage && <span className="text-xs text-teal-700">{jobMessage}</span>}
-          <button
-            type="button"
-            disabled={sendingJob}
-            onClick={handleSendTestJob}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50 transition"
-          >
-            <Send className="h-3.5 w-3.5" />
-            {locale === "bn" ? "Worker টেস্ট জব পাঠান" : "Send Test Job"}
-          </button>
         </div>
       </div>
     </motion.section>

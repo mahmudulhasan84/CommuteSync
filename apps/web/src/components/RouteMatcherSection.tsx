@@ -32,10 +32,19 @@ export function RouteMatcherSection() {
   };
 
   const handleSvgStopClick = (idx: number) => {
+    const lastIdx = corridor.stops.length - 1;
+    if (idx === lastIdx) {
+      setDropoffIdx(lastIdx);
+      if (pickupIdx >= lastIdx) {
+        setPickupIdx(Math.max(0, lastIdx - 1));
+      }
+      setPickStage("pickup");
+      return;
+    }
     if (pickStage === "pickup") {
       setPickupIdx(idx);
       if (idx >= dropoffIdx) {
-        setDropoffIdx(Math.min(corridor.stops.length - 1, idx + 1));
+        setDropoffIdx(Math.min(lastIdx, idx + 1));
       }
       setPickStage("dropoff");
     } else {

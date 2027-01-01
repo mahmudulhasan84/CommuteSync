@@ -196,11 +196,8 @@ export const HostRideManager = React.memo(function HostRideManager() {
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <CarFront className="h-4 w-4 text-teal-700" />
-              {locale === "bn" ? "গাড়ি নিবন্ধন (A-02)" : "Register Vehicle (A-02)"}
+              {locale === "bn" ? "গাড়ি নিবন্ধন" : "Register Vehicle"}
             </h3>
-            <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200 px-2 py-0.5 text-[10px] font-bold text-teal-800">
-              <Sparkles className="h-2.5 w-2.5" /> R-050
-            </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-xs">
@@ -220,27 +217,27 @@ export const HostRideManager = React.memo(function HostRideManager() {
             ))}
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
             <input
               required
               value={vModel}
               onChange={(e) => setVModel(e.target.value)}
               placeholder={locale === "bn" ? "মডেল (যেমন: Axio)" : "Model (e.g. Axio)"}
-              className="rounded-xl border border-slate-200 px-3 py-2"
+              className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900"
             />
             <input
               required
               value={vColor}
               onChange={(e) => setVColor(e.target.value)}
               placeholder={locale === "bn" ? "রং (যেমন: Silver)" : "Color"}
-              className="rounded-xl border border-slate-200 px-3 py-2"
+              className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900"
             />
             <input
               required
               value={vPlate}
               onChange={(e) => setVPlate(e.target.value)}
               placeholder={locale === "bn" ? "নম্বর প্লেট" : "Plate No."}
-              className="rounded-xl border border-slate-200 px-3 py-2"
+              className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900"
             />
           </div>
           <div className="flex items-center justify-between gap-3 text-xs">
@@ -278,7 +275,7 @@ export const HostRideManager = React.memo(function HostRideManager() {
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <CalendarPlus className="h-4 w-4 text-teal-700" />
-              {locale === "bn" ? "রাইড টেমপ্লেট তৈরি (A-02)" : "Create Ride Template (A-02)"}
+              {locale === "bn" ? "রাইড টেমপ্লেট তৈরি" : "Create Ride Template"}
             </h3>
             {maxLimitPoisha !== null && (
               <span className="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">
@@ -286,29 +283,51 @@ export const HostRideManager = React.memo(function HostRideManager() {
               </span>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <select
-              value={selectedVehicleId}
-              onChange={(e) => setSelectedVehicleId(e.target.value)}
-              className="rounded-xl border border-slate-200 px-3 py-2"
-            >
-              {vehicles.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.model} ({v.plateNumber})
-                </option>
-              ))}
-            </select>
-            <select
-              value={selectedRouteId}
-              onChange={(e) => setSelectedRouteId(e.target.value)}
-              className="rounded-xl border border-slate-200 px-3 py-2"
-            >
-              {routes.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {locale === "bn" ? r.nameBn : r.nameEn}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <label className="block space-y-1">
+              <span className="text-[11px] font-medium text-slate-600">
+                {locale === "bn" ? "গাড়ি" : "Vehicle"}
+              </span>
+              <select
+                value={selectedVehicleId}
+                onChange={(e) => setSelectedVehicleId(e.target.value)}
+                className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900"
+              >
+                {vehicles.length === 0 ? (
+                  <option value="">
+                    {locale === "bn" ? "আগে গাড়ি যোগ করো" : "Add a vehicle first"}
+                  </option>
+                ) : (
+                  vehicles.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.model} ({v.plateNumber})
+                    </option>
+                  ))
+                )}
+              </select>
+            </label>
+            <label className="block space-y-1">
+              <span className="text-[11px] font-medium text-slate-600">
+                {locale === "bn" ? "রুট" : "Route"}
+              </span>
+              <select
+                value={selectedRouteId}
+                onChange={(e) => setSelectedRouteId(e.target.value)}
+                className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900"
+              >
+                {routes.length === 0 ? (
+                  <option value="">
+                    {locale === "bn" ? "রুট লোড হচ্ছে..." : "Loading routes..."}
+                  </option>
+                ) : (
+                  routes.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {locale === "bn" ? r.nameBn : r.nameEn}
+                    </option>
+                  ))
+                )}
+              </select>
+            </label>
             <label className="block space-y-1">
               <span className="text-[11px] font-medium text-slate-600">
                 {locale === "bn" ? "ছাড়ার সময়" : "Departure Time"}

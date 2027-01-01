@@ -61,8 +61,8 @@ export const CostQuoteCard = React.memo(function CostQuoteCard() {
           <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
             <Calculator className="h-4 w-4 text-teal-700" />
             {locale === "bn"
-              ? "বুকিংয়ের আগে সর্বোচ্চ ভাগের হিসাব (A-04)"
-              : "Pre-Booking Max Share Estimator (A-04)"}
+              ? "বুকিংয়ের আগে সর্বোচ্চ ভাগের হিসাব"
+              : "Pre-Booking Max Share Estimator"}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {locale === "bn"

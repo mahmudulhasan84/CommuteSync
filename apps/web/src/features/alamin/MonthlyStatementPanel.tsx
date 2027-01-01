@@ -79,7 +79,7 @@ export const MonthlyStatementPanel = React.memo(function MonthlyStatementPanel({
         <div>
           <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
             <Receipt className="h-4 w-4 text-teal-700" />
-            {locale === "bn" ? "মাসিক হিসাব ও পরিশোধ (A-06)" : "Monthly Statement & Settlements (A-06)"}
+            {locale === "bn" ? "মাসিক হিসাব ও পরিশোধ" : "Monthly Statement & Settlements"}
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {locale === "bn"

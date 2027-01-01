@@ -48,7 +48,29 @@ export const ReliabilityPanel = React.memo(function ReliabilityPanel({
       .catch(() => {});
   }, []);
 
-  if (!summary) return null;
+  if (!summary) {
+    return (
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm text-center space-y-2.5">
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+          <ShieldCheck className="h-5 w-5" />
+        </div>
+        <h3 className="text-base font-semibold text-slate-900">
+          {locale === "bn" ? "রিলায়েবিলিটি রেকর্ড" : "Reliability Record"}
+        </h3>
+        <p className="text-xs text-slate-600 max-w-sm mx-auto">
+          {locale === "bn"
+            ? "তোমার সময়মতো উপস্থিতি ও নির্ভরযোগ্যতার স্কোর দেখতে লগইন করো।"
+            : "Sign in to view your attendance and reliability score."}
+        </p>
+        <a
+          href="/login"
+          className="inline-flex items-center justify-center rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 transition"
+        >
+          {locale === "bn" ? "লগইন করো" : "Sign in"}
+        </a>
+      </section>
+    );
+  }
 
   return (
     <motion.section
@@ -60,7 +82,7 @@ export const ReliabilityPanel = React.memo(function ReliabilityPanel({
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-teal-700" />
           <h3 className="text-base font-semibold text-slate-900">
-            {locale === "bn" ? "রিলায়েবিলিটি রেকর্ড (A-12)" : "Reliability Record (A-12)"}
+            {locale === "bn" ? "রিলায়েবিলিটি রেকর্ড" : "Reliability Record"}
           </h3>
           {summary.isNewMember && (
             <span className="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-medium">

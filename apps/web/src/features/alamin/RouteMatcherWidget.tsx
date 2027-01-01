@@ -131,6 +131,10 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
   };
 
   useEffect(() => {
+    setErrorMsg(null);
+  }, [locale]);
+
+  useEffect(() => {
     fetch("/api/stops")
       .then((r) => r.json())
       .then((data) => {
@@ -164,9 +168,26 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
           days: [...DEFAULT_ACTIVE_WEEKDAYS],
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error?.message ?? "ম্যাচ খোঁজা যায়নি।");
+        if (res.status === 401) {
+          setErrorMsg(
+            locale === "bn"
+              ? "ম্যাচ খুঁজতে আগে লগইন করো।"
+              : "Please sign in to search for matching rides."
+          );
+        } else if (res.status === 400) {
+          setErrorMsg(
+            locale === "bn"
+              ? "ওঠা-নামার স্টপ, সময় ও ফ্লেক্স সঠিকভাবে নির্বাচন করো।"
+              : "Please pick valid boarding and drop-off stops and departure time."
+          );
+        } else {
+          setErrorMsg(
+            data.error?.message ??
+              (locale === "bn" ? "ম্যাচ খোঁজা যায়নি।" : "Could not search for matches.")
+          );
+        }
         return;
       }
       setMatches(data.matches ?? []);
@@ -185,7 +206,7 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
       <div>
         <h3 className="text-base font-semibold text-slate-900 flex items-center gap-2">
           <Compass className="h-4 w-4 text-teal-700" />
-          {locale === "bn" ? "রুট ম্যাচিং (A-03)" : "Smart Route Matcher (A-03)"}
+          {locale === "bn" ? "স্মার্ট রুট ম্যাচিং" : "Smart Route Matcher"}
         </h3>
         <p className="text-xs text-slate-500 mt-0.5">
           {locale === "bn"
@@ -194,65 +215,86 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
         </p>
       </div>
 
-      <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
-        <select
-          value={fromStopId}
-          onChange={(e) => setFromStopId(e.target.value)}
-          className="rounded-xl border border-slate-200 px-3 py-2"
-        >
-          {stops.map((s) => (
-            <option key={s.id} value={s.id}>
-              {locale === "bn" ? `উঠবেন: ${s.nameBn}` : `From: ${s.nameEn}`}
-            </option>
-          ))}
-        </select>
+      <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs items-end">
+        <div className="space-y-1">
+          <label className="block text-[11px] font-medium text-slate-600">
+            {locale === "bn" ? "ওঠার স্টপ" : "Boarding stop"}
+          </label>
+          <select
+            value={fromStopId}
+            onChange={(e) => setFromStopId(e.target.value)}
+            className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
+          >
+            {stops.map((s) => (
+              <option key={s.id} value={s.id} className="text-slate-900 bg-white">
+                {locale === "bn" ? s.nameBn : s.nameEn}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <select
-          value={toStopId}
-          onChange={(e) => setToStopId(e.target.value)}
-          className="rounded-xl border border-slate-200 px-3 py-2"
-        >
-          {stops.map((s) => (
-            <option key={s.id} value={s.id}>
-              {locale === "bn" ? `নামবেন: ${s.nameBn}` : `To: ${s.nameEn}`}
-            </option>
-          ))}
-        </select>
+        <div className="space-y-1">
+          <label className="block text-[11px] font-medium text-slate-600">
+            {locale === "bn" ? "নামার স্টপ" : "Drop-off stop"}
+          </label>
+          <select
+            value={toStopId}
+            onChange={(e) => setToStopId(e.target.value)}
+            className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
+          >
+            {stops.map((s) => (
+              <option key={s.id} value={s.id} className="text-slate-900 bg-white">
+                {locale === "bn" ? s.nameBn : s.nameEn}
+              </option>
+            ))}
+          </select>
+        </div>
 
-        <input
-          type="time"
-          value={preferredTime}
-          onChange={(e) => setPreferredTime(e.target.value)}
-          className="rounded-xl border border-slate-200 px-3 py-2"
-        />
-
-        <div className="flex items-center gap-1.5">
+        <div className="space-y-1">
+          <label className="block text-[11px] font-medium text-slate-600">
+            {locale === "bn" ? "যাত্রার সময়" : "Preferred time"}
+          </label>
           <input
-            type="number"
-            min={0}
-            max={120}
-            value={flexMinutes}
-            onChange={(e) => setFlexMinutes(Number(e.target.value))}
-            className="w-full rounded-xl border border-slate-200 px-2.5 py-2"
-            title="Flex minutes"
+            type="time"
+            value={preferredTime}
+            onChange={(e) => setPreferredTime(e.target.value)}
+            className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
           />
-          <span className="text-slate-500 shrink-0">{locale === "bn" ? "মি." : "min"}</span>
-          <input
-            type="number"
-            min={0}
-            max={3000}
-            value={maxWalkM}
-            onChange={(e) => setMaxWalkM(Number(e.target.value))}
-            className="w-full rounded-xl border border-slate-200 px-2.5 py-2"
-            title="Max walk meters"
-          />
-          <span className="text-slate-500 shrink-0">m</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-slate-600">
+              {locale === "bn" ? "সময় ফ্লেক্স (মি.)" : "Time flex (min)"}
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={120}
+              value={flexMinutes}
+              onChange={(e) => setFlexMinutes(Number(e.target.value))}
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="block text-[11px] font-medium text-slate-600">
+              {locale === "bn" ? "সর্বোচ্চ হাঁটা (মি.)" : "Max walk (m)"}
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={3000}
+              value={maxWalkM}
+              onChange={(e) => setMaxWalkM(Number(e.target.value))}
+              className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/30"
+            />
+          </div>
         </div>
 
         <button
           type="submit"
           disabled={searching}
-          className="rounded-xl bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 transition"
+          className="min-h-[42px] rounded-xl bg-teal-700 px-4 py-2 font-medium text-white hover:bg-teal-800 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 transition"
         >
           {searching ? (
             <>
