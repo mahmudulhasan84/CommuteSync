@@ -43,6 +43,92 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
   const [matches, setMatches] = useState<MatchItem[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fallbackStatus, setFallbackStatus] = useState<string | null>(null);
+  const [bookingRideId, setBookingRideId] = useState<string | null>(null);
+  const [bookedRideIds, setBookedRideIds] = useState<string[]>([]);
+  const [bookingMsg, setBookingMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [joiningPool, setJoiningPool] = useState(false);
+
+  const handleBookMatch = async (m: MatchItem) => {
+    setBookingRideId(m.rideId);
+    setBookingMsg(null);
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          rideId: m.rideId,
+          fromSeq: m.fromSeq,
+          toSeq: m.toSeq,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBookingMsg({
+          type: "err",
+          text:
+            data.error?.message ??
+            (locale === "bn" ? "বুকিং করা যায়নি।" : "Could not request booking."),
+        });
+        return;
+      }
+      setBookedRideIds((prev) => (prev.includes(m.rideId) ? prev : [...prev, m.rideId]));
+      setBookingMsg({
+        type: "ok",
+        text:
+          locale === "bn"
+            ? "সিট বুকিংয়ের অনুরোধ পাঠানো হয়েছে! হোস্ট অনুমোদন করলে জানিয়ে দেওয়া হবে।"
+            : "Booking request sent! You will be notified when the host approves.",
+      });
+    } catch {
+      setBookingMsg({
+        type: "err",
+        text: locale === "bn" ? "নেটওয়ার্ক সমস্যা হয়েছে।" : "Network error. Please try again.",
+      });
+    } finally {
+      setBookingRideId(null);
+    }
+  };
+
+  const handleJoinDemandPool = async () => {
+    setJoiningPool(true);
+    setFallbackStatus(null);
+    try {
+      const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const dateStr = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(
+        tomorrow
+      );
+      const res = await fetch("/api/demand-pools", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          fromStopId,
+          toStopId,
+          dateStr,
+          timeHHmm: preferredTime,
+          womenOnly: false,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setFallbackStatus(
+          data.error?.message ??
+            (locale === "bn" ? "গ্রুপে যোগ দেওয়া যায়নি।" : "Could not join Demand Pool.")
+        );
+        return;
+      }
+      setFallbackStatus(
+        locale === "bn"
+          ? `Demand Pool-এ যোগ দেওয়া হয়েছে (${dateStr})!`
+          : `Joined CNG Demand Pool for ${dateStr}!`
+      );
+    } catch {
+      setFallbackStatus(
+        locale === "bn" ? "নেটওয়ার্ক সমস্যা হয়েছে।" : "Network error. Please try again."
+      );
+    } finally {
+      setJoiningPool(false);
+    }
+  };
 
   useEffect(() => {
     fetch("/api/stops")
@@ -188,6 +274,18 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
         </div>
       )}
 
+      {bookingMsg && (
+        <div
+          className={`rounded-xl border px-3 py-2 text-xs ${
+            bookingMsg.type === "ok"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-rose-50 border-rose-200 text-rose-800"
+          }`}
+        >
+          {bookingMsg.text}
+        </div>
+      )}
+
       <AnimatePresence mode="wait">
         {searched && matches.length > 0 && (
           <motion.div
@@ -214,8 +312,31 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
                 {matches[0].departureAt &&
                   ` • ${new Date(matches[0].departureAt).toLocaleString("en-GB", { timeZone: "Asia/Dhaka" })}`}
               </div>
-              <div className="text-base font-bold text-teal-800 pt-1">
-                {formatPoishaBDT(matches[0].costPoisha, locale)}
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <div className="text-base font-bold text-teal-800">
+                  {formatPoishaBDT(matches[0].costPoisha, locale)}
+                </div>
+                <button
+                  type="button"
+                  disabled={
+                    bookingRideId === matches[0].rideId ||
+                    bookedRideIds.includes(matches[0].rideId)
+                  }
+                  onClick={() => void handleBookMatch(matches[0])}
+                  className="rounded-xl bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60 transition"
+                >
+                  {bookedRideIds.includes(matches[0].rideId)
+                    ? locale === "bn"
+                      ? "অনুরোধ পাঠানো হয়েছে"
+                      : "Requested"
+                    : bookingRideId === matches[0].rideId
+                      ? locale === "bn"
+                        ? "পাঠানো হচ্ছে..."
+                        : "Requesting..."
+                      : locale === "bn"
+                        ? "সিট বুক করুন"
+                        : "Book Seat"}
+                </button>
               </div>
             </div>
 
@@ -234,9 +355,27 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
                       {locale === "bn" ? m.reasonBn : m.reasonEn}
                     </div>
                   </div>
-                  <div className="font-bold text-teal-700">
-                    {locale === "bn" ? `স্কোর ${m.score}` : `Score ${m.score}`} ·{" "}
-                    {formatPoishaBDT(m.costPoisha, locale)}
+                  <div className="flex items-center gap-2.5">
+                    <div className="font-bold text-teal-700">
+                      {locale === "bn" ? `স্কোর ${m.score}` : `Score ${m.score}`} ·{" "}
+                      {formatPoishaBDT(m.costPoisha, locale)}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={bookingRideId === m.rideId || bookedRideIds.includes(m.rideId)}
+                      onClick={() => void handleBookMatch(m)}
+                      className="rounded-lg bg-teal-700 px-3 py-1.5 font-semibold text-white hover:bg-teal-800 disabled:opacity-60 transition"
+                    >
+                      {bookedRideIds.includes(m.rideId)
+                        ? locale === "bn"
+                          ? "পাঠানো হয়েছে"
+                          : "Requested"
+                        : bookingRideId === m.rideId
+                          ? "..."
+                          : locale === "bn"
+                            ? "বুক করুন"
+                            : "Book"}
+                    </button>
                   </div>
                 </div>
               ))}
@@ -273,17 +412,18 @@ export const RouteMatcherWidget = React.memo(function RouteMatcherWidget() {
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  setFallbackStatus(
-                    locale === "bn"
-                      ? "Demand Pool (A-11) সেকশনে আপনার গ্রুপ আগ্রহ পাঠানো যাবে।"
-                      : "You can join a CNG Demand Pool in A-11."
-                  )
-                }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-800"
+                disabled={joiningPool}
+                onClick={() => void handleJoinDemandPool()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 font-medium text-white hover:bg-slate-800 disabled:opacity-50"
               >
                 <Users className="h-3.5 w-3.5" />
-                {locale === "bn" ? "Demand Pool" : "Join Demand Pool"}
+                {joiningPool
+                  ? locale === "bn"
+                    ? "যোগ হচ্ছে..."
+                    : "Joining..."
+                  : locale === "bn"
+                    ? "Demand Pool"
+                    : "Join Demand Pool"}
               </button>
             </div>
             {fallbackStatus && <p className="w-full text-teal-700 font-medium">{fallbackStatus}</p>}

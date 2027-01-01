@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@commutesync/db";
 import {
-  defaultStubs,
   getTransitFallbackSuggestion,
   hasFullPathSeats,
   matchRidesPure,
@@ -10,6 +9,7 @@ import {
 } from "@commutesync/core";
 import { apiError, requireUser } from "@/features/alamin/server/api-helpers";
 import { hasOverdue } from "@/features/alamin/server/overdue";
+import { createNotificationDb } from "@/features/mahmud/lib/server/notifications";
 
 const joinWaitlistSchema = z.object({
   rideId: z.string().min(1),
@@ -18,7 +18,7 @@ const joinWaitlistSchema = z.object({
 });
 
 const triggerWaitlistSchema = z.object({
-  action: z.enum(["SEAT_OPENED", "HOST_CANCELLED"]),
+  action: z.enum(["SEAT_OPENED", "HOST_CANCELLED", "PASS"]),
   rideId: z.string().min(1),
   fromStopId: z.string().optional(),
   toStopId: z.string().optional(),
@@ -105,7 +105,14 @@ export async function PATCH(req: Request) {
   });
   if (!ride) return apiError("RIDE_NOT_FOUND", "রাইড পাওয়া যায়নি।", 404);
 
-  if (action === "SEAT_OPENED") {
+  if (action === "PASS") {
+    await prisma.waitlistEntry.updateMany({
+      where: { rideId, userId: auth.user.id, status: "NOTIFIED" },
+      data: { status: "CANCELLED" },
+    });
+  }
+
+  if (action === "SEAT_OPENED" || action === "PASS") {
     if (new Date() >= ride.departureAt) {
       await prisma.waitlistEntry.updateMany({
         where: { rideId, status: { in: ["WAITING", "NOTIFIED"] } },
@@ -113,6 +120,14 @@ export async function PATCH(req: Request) {
       });
       return NextResponse.json({ notifiedUserId: null, closed: true });
     }
+
+    const refreshedEntries =
+      action === "PASS"
+        ? await prisma.waitlistEntry.findMany({
+            where: { rideId },
+            orderBy: { createdAt: "asc" },
+          })
+        : ride.waitlistEntries;
 
     const notifyLogs = await prisma.auditLog.findMany({
       where: { entityType: "WAITLIST_NOTIFY", entityId: { startsWith: `${rideId}:` } },
@@ -122,7 +137,7 @@ export async function PATCH(req: Request) {
     );
 
     const { expiredNotifiedIds, nextCandidate } = pickNextWaitlistCandidate(
-      ride.waitlistEntries.map((e) => ({
+      refreshedEntries.map((e) => ({
         ...e,
         notifiedAt: notifiedMap.get(`${rideId}:${e.userId}`) ?? null,
       })),
@@ -149,7 +164,7 @@ export async function PATCH(req: Request) {
           entityId: `${rideId}:${nextCandidate.userId}`,
         },
       });
-      await defaultStubs.sendNotification({
+      await createNotificationDb({
         userId: nextCandidate.userId,
         type: "WAITLIST_SEAT_OPEN",
         title: "ওয়েটলিস্ট সিট খালি হয়েছে",

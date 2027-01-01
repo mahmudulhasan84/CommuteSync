@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import { computeRideSettlement, defaultStubs } from "@commutesync/core";
+import { computeRideSettlement } from "@commutesync/core";
 
 export async function settleRideInDb(
   prisma: PrismaClient,
@@ -93,12 +93,14 @@ export async function remindUncompletedRides(
   });
 
   for (const r of overdueRides) {
-    await defaultStubs.sendNotification({
-      userId: r.hostId,
-      type: "STATEMENT_READY",
-      title: "রাইড শেষ করার রিমাইন্ডার",
-      body: "১২ ঘণ্টা পেরিয়ে গেছে — অনুগ্রহ করে রাইডটি শেষ করে যাত্রী উপস্থিতি নিশ্চিত করুন।",
-      metaJson: { rideId: r.id },
+    await prisma.notification.create({
+      data: {
+        userId: r.hostId,
+        type: "STATEMENT_READY",
+        title: "রাইড শেষ করার রিমাইন্ডার",
+        body: "১২ ঘণ্টা পেরিয়ে গেছে — অনুগ্রহ করে রাইডটি শেষ করে যাত্রী উপস্থিতি নিশ্চিত করুন।",
+        metaJson: { rideId: r.id },
+      },
     });
   }
 

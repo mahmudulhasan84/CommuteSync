@@ -1,10 +1,11 @@
 import { prisma } from "@commutesync/db";
+import { quoteMaxShare } from "@commutesync/core";
 import {
   validateBookingRequest,
   jsonError,
   jsonOk,
 } from "@/features/mahmud/lib";
-import { quoteMaxShare, hasOverdue } from "@/features/mahmud/lib/stubs";
+import { hasOverdue } from "@/features/alamin/server/overdue";
 import { requireUser, extractErrorResponse } from "@/features/mahmud/lib/server/session";
 import { isBlockedDb } from "@/features/mahmud/lib/server/safety";
 import { createNotificationDb } from "@/features/mahmud/lib/server/notifications";
@@ -105,8 +106,17 @@ export async function POST(req: Request) {
       segmentSeatsLeft: perHopSeatsLeft,
     });
 
-    // Server-side share calculation (never trusts client value)
-    const maxSharePoisha = await quoteMaxShare(ride.id, fromSeq, toSeq);
+    // Server-side share calculation via shared core formula (never trusts client value)
+    const sortedStops = [...ride.route.stops].sort((a, b) => a.seq - b.seq);
+    const costSegments: Array<{ seq: number; meters: number }> = [];
+    for (let i = 0; i < sortedStops.length - 1; i++) {
+      const meters = Math.max(
+        100,
+        sortedStops[i + 1].distanceMeters - sortedStops[i].distanceMeters
+      );
+      costSegments.push({ seq: i, meters });
+    }
+    const maxSharePoisha = quoteMaxShare(ride.costPoisha, costSegments, fromSeq, toSeq);
 
     // Handle re-booking after CANCELLED / REJECTED without hitting @@unique([rideId, passengerId])
     const booking =

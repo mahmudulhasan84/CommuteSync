@@ -8,6 +8,8 @@ import { useLanguage } from "@/lib/language-context";
 interface WaitlistRow {
   id: string;
   rideId: string;
+  fromSeq: number;
+  toSeq: number;
   status: string;
   ride: { route: { nameEn: string; nameBn: string } };
 }
@@ -17,11 +19,13 @@ export const WaitlistPanel = React.memo(function WaitlistPanel() {
   const [entries, setEntries] = useState<WaitlistRow[]>([]);
   const [fallbackText, setFallbackText] = useState("");
   const [bannerMsg, setBannerMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  const loadWaitlist = React.useCallback(() => {
     fetch("/api/waitlist")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
+        if (!data) return;
         setEntries(data.entries ?? []);
         setFallbackText(
           locale === "bn"
@@ -31,6 +35,70 @@ export const WaitlistPanel = React.memo(function WaitlistPanel() {
       })
       .catch(() => {});
   }, [locale]);
+
+  useEffect(() => {
+    loadWaitlist();
+  }, [loadWaitlist]);
+
+  const handlePass = async (entry: WaitlistRow) => {
+    setBusy(true);
+    setBannerMsg(null);
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "PASS", rideId: entry.rideId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBannerMsg(
+          data.error?.message ??
+            (locale === "bn" ? "পাস করা যায়নি।" : "Could not pass waitlist slot.")
+        );
+        return;
+      }
+      setBannerMsg(
+        locale === "bn"
+          ? "সুযোগটি পরের যাত্রীর কাছে পাঠানো হয়েছে।"
+          : "Passed to next eligible rider."
+      );
+      loadWaitlist();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleBookNow = async (entry: WaitlistRow) => {
+    setBusy(true);
+    setBannerMsg(null);
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          rideId: entry.rideId,
+          fromSeq: entry.fromSeq,
+          toSeq: entry.toSeq,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBannerMsg(
+          data.error?.message ??
+            (locale === "bn" ? "বুকিং করা যায়নি।" : "Could not complete booking.")
+        );
+        return;
+      }
+      setBannerMsg(
+        locale === "bn"
+          ? "সিট বুকিংয়ের অনুরোধ সফলভাবে পাঠানো হয়েছে!"
+          : "Booking request sent successfully!"
+      );
+      loadWaitlist();
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const notifiedEntry = entries.find((e) => e.status === "NOTIFIED");
 
@@ -71,27 +139,17 @@ export const WaitlistPanel = React.memo(function WaitlistPanel() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() =>
-                setBannerMsg(
-                  locale === "bn"
-                    ? "সুযোগটি পরের যাত্রীর কাছে পাঠানো হয়েছে।"
-                    : "Passed to next eligible rider."
-                )
-              }
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
+              disabled={busy}
+              onClick={() => void handlePass(notifiedEntry)}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               {locale === "bn" ? "পাস করুন" : "Pass"}
             </button>
             <button
               type="button"
-              onClick={() =>
-                setBannerMsg(
-                  locale === "bn"
-                    ? "বুকিং নিশ্চিত করতে রুট ম্যাচিং থেকে ১-ক্লিক বুক করুন।"
-                    : "Seat claim ready — confirm booking in Route Matcher."
-                )
-              }
-              className="rounded-lg bg-emerald-700 text-white px-3.5 py-1.5 font-bold hover:bg-emerald-800"
+              disabled={busy}
+              onClick={() => void handleBookNow(notifiedEntry)}
+              className="rounded-lg bg-emerald-700 text-white px-3.5 py-1.5 font-bold hover:bg-emerald-800 disabled:opacity-50"
             >
               {locale === "bn" ? "এখনই বুক করুন" : "Book Seat Now"}
             </button>
