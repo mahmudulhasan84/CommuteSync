@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { wakeWorker, type WorkerWakePayload } from "@commutesync/core";
-import PgBoss from "pg-boss";
+import { PgBoss } from "pg-boss";
 import { getSessionUser } from "@/features/mahmud/lib/server/session";
 
 export interface ApiErrorBody {

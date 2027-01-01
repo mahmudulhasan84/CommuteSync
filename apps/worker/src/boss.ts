@@ -1,4 +1,4 @@
-import PgBoss from "pg-boss";
+import { PgBoss } from "pg-boss";
 import { prisma } from "@commutesync/db";
 import {
   generateAllActiveRides,
