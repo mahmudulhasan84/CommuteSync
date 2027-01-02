@@ -68,7 +68,7 @@ export function RolePreviewSection() {
         {
           title:
             locale === "en"
-              ? "3. Confirm Trip & Track দিয়েছি/পেয়েছি Ledger"
+              ? "3. Confirm Trip & Track Paid/Received Ledger"
               : "৩. ট্রিপ নিশ্চিত ও দিয়েছি/পেয়েছি হিসাব",
           body:
             locale === "en"
@@ -126,7 +126,7 @@ export function RolePreviewSection() {
               : "৩. পিন চেক-ইন ও খরচ শেয়ার",
           body:
             locale === "en"
-              ? "Verify each rider with a 4-digit PIN and confirm monthly দিয়েছি/পেয়েছি settlements."
+              ? "Verify each rider with a 4-digit PIN and confirm monthly Paid/Received settlements."
               : "৪ ডিজিটের পিন দিয়ে যাত্রী নিশ্চিত করো এবং মাসিক দিয়েছি/পেয়েছি হিসাব মেলাও।",
         },
       ],

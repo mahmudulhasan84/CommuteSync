@@ -296,7 +296,7 @@ export function TrustServicesSection() {
             </div>
             <h3 className="mt-3 text-center text-base font-bold text-ink">
               {locale === "en"
-                ? "After Trip · দিয়েছি / পেয়েছি Ledger"
+                ? "After Trip · Paid / Received Ledger"
                 : "যাত্রার পরে · দিয়েছি / পেয়েছি খাতা"}
             </h3>
             <p className="mt-1 text-center text-xs text-ink-muted">
@@ -307,13 +307,13 @@ export function TrustServicesSection() {
 
             <div className="mt-4 space-y-2">
               <div className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-brand py-2.5 text-xs font-bold text-white shadow-sm">
-                <span>{locale === "en" ? "Paid (দিয়েছি)" : "দিয়েছি (Paid)"}</span>
+                <span>{locale === "en" ? "Paid" : "দিয়েছি (Paid)"}</span>
                 <span>✓</span>
               </div>
               <div className="flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2.5 text-xs font-bold text-white shadow-sm">
                 <span>
                   {locale === "en"
-                    ? "Received (পেয়েছি) · ৳87"
+                    ? "Received · ৳87"
                     : "পেয়েছি (Received) · ৳৮৭"}
                 </span>
                 <span>✓</span>

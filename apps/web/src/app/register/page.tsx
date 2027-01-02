@@ -8,6 +8,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ORGANIZATIONS } from "@/lib/data";
 import { useLanguage } from "@/lib/language-context";
+import { localizeApiError } from "@/lib/localize-api-error";
 
 const BD_PHONE_RE = /^01[3-9]\d{8}$/;
 
@@ -68,13 +69,24 @@ export default function RegisterPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data?.error?.message ?? (locale === "en" ? "Registration failed." : "রেজিস্ট্রেশন ব্যর্থ হয়েছে।"));
+        setError(
+          localizeApiError(
+            data?.error,
+            locale,
+            "Registration failed.",
+            "রেজিস্ট্রেশন ব্যর্থ হয়েছে।"
+          )
+        );
         return;
       }
       setDomainMatched(Boolean(data.domainMatched));
       setStep("otp");
       setCooldown(60);
-      setInfo(data.message ?? (locale === "en" ? "A 6-digit OTP was sent to your email." : "তোমার ইমেইলে ৬ সংখ্যার OTP পাঠানো হয়েছে।"));
+      setInfo(
+        locale === "en"
+          ? "A 6-digit OTP was sent to your email."
+          : data.message ?? "তোমার ইমেইলে ৬ সংখ্যার OTP পাঠানো হয়েছে।"
+      );
     } catch {
       setError(locale === "en" ? "Network error. Please try again." : "ইন্টারনেট সমস্যা। আবার চেষ্টা করো।");
     } finally {
@@ -94,7 +106,9 @@ export default function RegisterPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data?.error?.message ?? (locale === "en" ? "Invalid OTP." : "ভুল OTP।"));
+        setError(
+          localizeApiError(data?.error, locale, "Invalid OTP.", "ভুল OTP।")
+        );
         return;
       }
       if (data.nextStep === "DASHBOARD") {
@@ -122,11 +136,22 @@ export default function RegisterPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data?.error?.message ?? (locale === "en" ? "Could not resend OTP." : "OTP আবার পাঠানো যায়নি।"));
+        setError(
+          localizeApiError(
+            data?.error,
+            locale,
+            "Could not resend OTP.",
+            "OTP আবার পাঠানো যায়নি।"
+          )
+        );
         return;
       }
       setCooldown(60);
-      setInfo(data.message ?? (locale === "en" ? "New OTP sent." : "নতুন OTP পাঠানো হয়েছে।"));
+      setInfo(
+        locale === "en"
+          ? "New OTP sent to your email."
+          : data.message ?? "নতুন OTP পাঠানো হয়েছে।"
+      );
     } catch {
       setError(locale === "en" ? "Network error." : "ইন্টারনেট সমস্যা।");
     } finally {

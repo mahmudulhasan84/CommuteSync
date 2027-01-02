@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/lib/language-context";
+import { localizeApiError } from "@/lib/localize-api-error";
 
 export default function LoginPage() {
   const { locale } = useLanguage();
@@ -36,7 +37,9 @@ export default function LoginPage() {
         if (data?.error?.code === "EMAIL_NOT_VERIFIED") {
           setNeedsOtp(true);
         }
-        setError(data?.error?.message ?? (locale === "en" ? "Login failed." : "লগইন ব্যর্থ হয়েছে।"));
+        setError(
+          localizeApiError(data?.error, locale, "Login failed.", "লগইন ব্যর্থ হয়েছে।")
+        );
         return;
       }
       const status = data?.user?.status;
@@ -68,8 +71,12 @@ export default function LoginPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(
-          data?.error?.message ??
-            (locale === "en" ? "Could not send OTP." : "OTP পাঠানো যায়নি।")
+          localizeApiError(
+            data?.error,
+            locale,
+            "Could not send OTP.",
+            "OTP পাঠানো যায়নি।"
+          )
         );
         return;
       }
@@ -102,8 +109,7 @@ export default function LoginPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(
-          data?.error?.message ??
-            (locale === "en" ? "Invalid OTP." : "ভুল OTP কোড।")
+          localizeApiError(data?.error, locale, "Invalid OTP.", "ভুল OTP কোড।")
         );
         return;
       }

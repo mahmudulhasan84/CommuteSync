@@ -18,6 +18,7 @@ import { Footer } from "@/components/Footer";
 import { ORGANIZATIONS, CORRIDORS } from "@/lib/data";
 import { useLanguage } from "@/lib/language-context";
 import { t } from "@/lib/i18n";
+import { localizeApiError } from "@/lib/localize-api-error";
 
 export default function VerifyPage() {
   const { locale } = useLanguage();
@@ -181,7 +182,7 @@ export default function VerifyPage() {
         body: formData,
       });
       const data = (await res.json().catch(() => ({}))) as {
-        error?: { message?: string };
+        error?: { code?: string; message?: string };
         review?: { id?: string };
       };
       if (!res.ok) {
@@ -193,10 +194,12 @@ export default function VerifyPage() {
           );
         } else {
           setSubmitError(
-            data.error?.message ||
-              (locale === "en"
-                ? "Could not submit your ID review. Please try again."
-                : "আইডি যাচাইয়ের আবেদন পাঠানো যায়নি। আবার চেষ্টা করো।")
+            localizeApiError(
+              data.error,
+              locale,
+              "Could not submit your ID review. Please try again.",
+              "আইডি যাচাইয়ের আবেদন পাঠানো যায়নি। আবার চেষ্টা করো।"
+            )
           );
         }
         return;

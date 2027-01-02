@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     const password = body.password ?? "";
 
     if (!email || !password) {
-      return jsonError(422, "MISSING_CREDENTIALS", "ইমেইল ও পাসওয়ার্ড দাও।");
+      return jsonError(422, "MISSING_CREDENTIALS", "Please enter both email and password.");
     }
 
     const user = await prisma.user.findUnique({
@@ -24,11 +24,11 @@ export async function POST(req: Request) {
     const credAccount = user?.accounts.find((a) => a.providerId === "credential");
 
     if (!user || !credAccount?.password || !verifyPassword(password, credAccount.password)) {
-      return jsonError(401, "INVALID_CREDENTIALS", "ইমেইল বা পাসওয়ার্ড সঠিক নয়।");
+      return jsonError(401, "INVALID_CREDENTIALS", "Invalid email or password.");
     }
 
     if (user.status === "SUSPENDED") {
-      return jsonError(403, "ACCOUNT_SUSPENDED", "তোমার অ্যাকাউন্টটি স্থগিত করা হয়েছে।");
+      return jsonError(403, "ACCOUNT_SUSPENDED", "Your account has been suspended.");
     }
 
     // H-01 security rule: NEVER allow sign-in before email OTP is verified
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       return jsonError(
         403,
         "EMAIL_NOT_VERIFIED",
-        "আগে তোমার ইমেইলে পাঠানো ৬ সংখ্যার OTP দিয়ে ইমেইল যাচাই করো।"
+        "Please verify your email using the 6-digit OTP sent to your inbox first."
       );
     }
 

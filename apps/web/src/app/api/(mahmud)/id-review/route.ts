@@ -33,10 +33,10 @@ export async function POST(req: Request) {
     const file = form.get("file");
 
     if (idNumber.length < 3) {
-      return jsonError(422, "INVALID_ID_NUMBER", "সঠিক শিক্ষার্থী বা কর্মী আইডি নম্বর দাও।");
+      return jsonError(422, "INVALID_ID_NUMBER", "Please enter a valid student or employee ID number.");
     }
     if (!(file instanceof File)) {
-      return jsonError(422, "FILE_REQUIRED", "আইডি কার্ডের JPG বা PNG ছবি আপলোড করো।");
+      return jsonError(422, "FILE_REQUIRED", "Please upload a JPG or PNG photo of your ID card.");
     }
 
     const existingPending = await prisma.idReview.findFirst({
