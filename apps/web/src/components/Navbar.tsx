@@ -70,7 +70,7 @@ export function Navbar() {
 
   const dashboardHref =
     primaryRole === "MODERATOR"
-      ? "/dashboard/moderator"
+      ? "/moderator"
       : primaryRole === "HOST"
       ? "/dashboard/host"
       : "/dashboard/rider";

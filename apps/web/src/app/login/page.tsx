@@ -35,7 +35,7 @@ export default function LoginPage() {
       if (status === "PENDING") {
         router.push("/pending-verification");
       } else if (roles.includes("MODERATOR")) {
-        router.push("/dashboard/moderator");
+        router.push("/moderator");
       } else if (roles.includes("HOST")) {
         router.push("/dashboard/host");
       } else {
