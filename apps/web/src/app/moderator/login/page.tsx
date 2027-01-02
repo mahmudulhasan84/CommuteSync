@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, Globe } from "lucide-react";
+import { ShieldCheck, Lock, Mail, ArrowRight, AlertCircle, Globe, Loader2 } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { useLanguage } from "@/lib/language-context";
 import { localizeApiError } from "@/lib/localize-api-error";
@@ -13,10 +13,12 @@ export default function ModeratorLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || redirecting) return;
     setLoading(true);
     setError(null);
     try {
@@ -35,8 +37,10 @@ export default function ModeratorLoginPage() {
             "লগইন ব্যর্থ হয়েছে। ইমেইল ও পাসওয়ার্ড চেক করো।"
           )
         );
+        setLoading(false);
         return;
       }
+      setRedirecting(true);
       router.push("/moderator");
     } catch {
       setError(
@@ -44,7 +48,6 @@ export default function ModeratorLoginPage() {
           ? "Network error. Please try again."
           : "নেটওয়ার্ক সমস্যা। আবার চেষ্টা করো।"
       );
-    } finally {
       setLoading(false);
     }
   };
@@ -130,19 +133,24 @@ export default function ModeratorLoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white transition-colors hover:bg-emerald-500 disabled:opacity-60 cursor-pointer"
+            disabled={loading || redirecting}
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white transition-colors hover:bg-emerald-500 disabled:cursor-wait disabled:opacity-80 cursor-pointer"
           >
+            {(loading || redirecting) && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>
-              {loading
+              {redirecting
                 ? locale === "en"
-                  ? "Signing in..."
-                  : "লগইন হচ্ছে..."
-                : locale === "en"
-                  ? "Enter Moderator Panel"
-                  : "মডারেটর প্যানেলে ঢোকো"}
+                  ? "Opening Moderator Panel..."
+                  : "মডারেটর প্যানেল খোলা হচ্ছে..."
+                : loading
+                  ? locale === "en"
+                    ? "Signing in..."
+                    : "লগইন হচ্ছে..."
+                  : locale === "en"
+                    ? "Enter Moderator Panel"
+                    : "মডারেটর প্যানেলে ঢোকো"}
             </span>
-            <ArrowRight className="h-4 w-4" />
+            {!loading && !redirecting && <ArrowRight className="h-4 w-4" />}
           </button>
         </form>
 

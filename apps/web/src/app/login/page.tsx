@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/lib/language-context";
@@ -14,6 +15,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [needsOtp, setNeedsOtp] = useState(false);
   const [otp, setOtp] = useState("");
@@ -23,6 +25,7 @@ export default function LoginPage() {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading || redirecting) return;
     setLoading(true);
     setError(null);
     setOtpNotice(null);
@@ -40,8 +43,10 @@ export default function LoginPage() {
         setError(
           localizeApiError(data?.error, locale, "Login failed.", "লগইন ব্যর্থ হয়েছে।")
         );
+        setLoading(false);
         return;
       }
+      setRedirecting(true);
       const status = data?.user?.status;
       const roles: string[] = Array.isArray(data?.user?.roles) ? data.user.roles : [];
       if (status === "PENDING") {
@@ -53,7 +58,6 @@ export default function LoginPage() {
       }
     } catch {
       setError(locale === "en" ? "Network error. Please retry." : "ইন্টারনেট সমস্যা। আবার চেষ্টা করো।");
-    } finally {
       setLoading(false);
     }
   };
@@ -230,16 +234,23 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={loading}
-              className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-emerald-brand text-sm font-semibold text-white transition-colors hover:bg-emerald-dark disabled:opacity-60 cursor-pointer"
+              disabled={loading || redirecting}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-brand text-sm font-semibold text-white transition-colors hover:bg-emerald-dark disabled:cursor-wait disabled:opacity-80 cursor-pointer"
             >
-              {loading
-                ? locale === "en"
-                  ? "Signing in..."
-                  : "লগইন হচ্ছে..."
-                : locale === "en"
-                ? "Sign in"
-                : "লগইন"}
+              {(loading || redirecting) && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>
+                {redirecting
+                  ? locale === "en"
+                    ? "Opening dashboard..."
+                    : "ড্যাশবোর্ড খোলা হচ্ছে..."
+                  : loading
+                  ? locale === "en"
+                    ? "Signing in..."
+                    : "লগইন হচ্ছে..."
+                  : locale === "en"
+                  ? "Sign in"
+                  : "লগইন"}
+              </span>
             </button>
           </form>
 

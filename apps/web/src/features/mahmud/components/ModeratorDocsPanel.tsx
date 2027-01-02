@@ -51,6 +51,11 @@ export function ModeratorDocsPanel({
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [previewVehicleId, setPreviewVehicleId] = useState<string | null>(null);
 
+  const onPendingChangeRef = React.useRef(onPendingChange);
+  useEffect(() => {
+    onPendingChangeRef.current = onPendingChange;
+  }, [onPendingChange]);
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -68,7 +73,7 @@ export function ModeratorDocsPanel({
       const pendingTotal =
         vList.filter((v) => !v.docsVerified).length +
         iList.filter((r) => r.status === "PENDING").length;
-      onPendingChange?.(pendingTotal);
+      onPendingChangeRef.current?.(pendingTotal);
     } catch {
       setError(
         locale === "bn" ? "তথ্য লোড করা যায়নি।" : "Could not load review queues."
@@ -76,7 +81,7 @@ export function ModeratorDocsPanel({
     } finally {
       setLoading(false);
     }
-  }, [locale, onPendingChange]);
+  }, [locale]);
 
   useEffect(() => {
     void loadAll();
@@ -162,17 +167,19 @@ export function ModeratorDocsPanel({
 
       {/* Vehicle License & Fitness Review */}
       <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <h2 className="flex items-center gap-2 text-base font-bold text-ink">
-            <CarFront className="h-4 w-4 text-emerald-brand" />
-            {locale === "bn"
-              ? "গাড়ির লাইসেন্স ও কাগজ যাচাই"
-              : "Vehicle License & Document Review"}
+            <CarFront className="h-4 w-4 shrink-0 text-emerald-brand" />
+            <span>
+              {locale === "bn"
+                ? "গাড়ির লাইসেন্স ও কাগজ যাচাই"
+                : "Vehicle License & Document Review"}
+            </span>
           </h2>
-          <span className="rounded-full bg-tint px-2.5 py-1 text-[11px] font-medium text-ink-secondary">
+          <span className="max-w-full rounded-full bg-tint px-2.5 py-1 text-[11px] font-medium text-ink-secondary">
             {locale === "bn"
               ? "সিদ্ধান্তের পর কাগজের ছবি স্বয়ংক্রিয়ভাবে মুছে যায়"
-              : "Uploaded doc image is auto-deleted after decision"}
+              : "Auto-deleted after decision"}
           </span>
         </div>
 
