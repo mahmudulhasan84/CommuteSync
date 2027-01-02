@@ -38,7 +38,6 @@ export default function ModeratorLoginPage() {
         return;
       }
       router.push("/moderator");
-      router.refresh();
     } catch {
       setError(
         locale === "en"

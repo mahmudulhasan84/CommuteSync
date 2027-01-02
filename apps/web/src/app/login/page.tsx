@@ -118,7 +118,6 @@ export default function LoginPage() {
       } else {
         router.push("/dashboard/rider");
       }
-      router.refresh();
     } catch {
       setError(locale === "en" ? "Network error." : "ইন্টারনেট সমস্যা।");
     } finally {

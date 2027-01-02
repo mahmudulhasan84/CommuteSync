@@ -83,37 +83,25 @@ export function ModeratorControlCenter({
     setLoading(true);
     setError(null);
     try {
-      const [idRes, vRes, iRes, rRes] = await Promise.all([
-        fetch("/api/mod/id-reviews", { cache: "no-store" }),
-        fetch("/api/mod/vehicles", { cache: "no-store" }),
-        fetch("/api/mod/institutions", { cache: "no-store" }),
-        fetch("/api/mod/reports", { cache: "no-store" }),
-      ]);
-
-      if (idRes.ok) {
-        const d = (await idRes.json()) as { reviews?: IdReviewItem[] };
-        setQueue(d.reviews ?? []);
+      const res = await fetch("/api/mod/summary", { cache: "no-store" });
+      if (!res.ok) {
+        setError(locale === "bn" ? "তথ্য লোড করা যায়নি।" : "Could not load moderator data.");
+        return;
       }
-      let pVehicles = 0;
-      if (vRes.ok) {
-        const d = (await vRes.json()) as { vehicles?: Array<{ docsVerified: boolean }> };
-        const list = d.vehicles ?? [];
-        setVehicleCount(list.length);
-        pVehicles = list.filter((v) => !v.docsVerified).length;
-      }
-      let pOrgs = 0;
-      if (iRes.ok) {
-        const d = (await iRes.json()) as { requests?: Array<{ status: string }> };
-        const list = d.requests ?? [];
-        pOrgs = list.filter((r) => r.status === "PENDING").length;
-        setOrgReqCount(pOrgs);
-      }
-      setDocsPending(pVehicles + pOrgs);
-
-      if (rRes.ok) {
-        const d = (await rRes.json()) as { reports?: Array<{ status: string }> };
-        setOpenReportsCount((d.reports ?? []).filter((r) => r.status === "OPEN").length);
-      }
+      const data = (await res.json()) as {
+        reviews?: IdReviewItem[];
+        counts?: {
+          vehicleCount?: number;
+          pendingOrgReqs?: number;
+          docsPending?: number;
+          openReportsCount?: number;
+        };
+      };
+      setQueue(data.reviews ?? []);
+      setVehicleCount(data.counts?.vehicleCount ?? 0);
+      setOrgReqCount(data.counts?.pendingOrgReqs ?? 0);
+      setDocsPending(data.counts?.docsPending ?? 0);
+      setOpenReportsCount(data.counts?.openReportsCount ?? 0);
     } catch {
       setError(locale === "bn" ? "তথ্য লোড করা যায়নি।" : "Could not load moderator data.");
     } finally {

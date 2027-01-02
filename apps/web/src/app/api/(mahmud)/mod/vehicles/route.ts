@@ -5,17 +5,37 @@ import { requireUser, extractErrorResponse } from "@/features/mahmud/lib/server/
 export async function GET() {
   try {
     const ctx = await requireUser("MODERATOR");
-    const vehicles = await prisma.vehicle.findMany({
-      where: {
-        owner: {
-          memberships: { some: { institutionId: ctx.institutionId } },
+    const scopeWhere = {
+      owner: {
+        memberships: { some: { institutionId: ctx.institutionId } },
+      },
+    };
+
+    const [vehicles, withDoc] = await Promise.all([
+      prisma.vehicle.findMany({
+        where: scopeWhere,
+        select: {
+          id: true,
+          model: true,
+          color: true,
+          plateNumber: true,
+          seatCount: true,
+          licenseNumber: true,
+          docsVerified: true,
+          docsVerifiedAt: true,
+          docsReviewNote: true,
+          createdAt: true,
+          owner: { select: { id: true, name: true, email: true } },
         },
-      },
-      include: {
-        owner: { select: { id: true, name: true, email: true } },
-      },
-      orderBy: [{ docsVerified: "asc" }, { createdAt: "desc" }],
-    });
+        orderBy: [{ docsVerified: "asc" }, { createdAt: "desc" }],
+      }),
+      prisma.vehicle.findMany({
+        where: { ...scopeWhere, fitnessDocUrl: { not: null } },
+        select: { id: true },
+      }),
+    ]);
+
+    const docIds = new Set(withDoc.map((d) => d.id));
 
     return jsonOk({
       vehicles: vehicles.map((v) => ({
@@ -28,7 +48,7 @@ export async function GET() {
         docsVerified: v.docsVerified,
         docsVerifiedAt: v.docsVerifiedAt,
         docsReviewNote: v.docsReviewNote,
-        hasDoc: Boolean(v.fitnessDocUrl),
+        hasDoc: docIds.has(v.id),
         createdAt: v.createdAt,
         owner: v.owner,
       })),
