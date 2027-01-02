@@ -12,6 +12,7 @@ import {
   XCircle,
   GitMerge,
   Calculator,
+  CarFront,
   AlertCircle,
   Eye,
   Loader2,
@@ -25,6 +26,7 @@ import { CORRIDORS } from "@/lib/data";
 import { useLanguage } from "@/lib/language-context";
 import { formatNumber, t } from "@/lib/i18n";
 import { ModeratorSafetyPanel } from "@/features/mahmud/components/ModeratorSafetyPanel";
+import { ModeratorDocsPanel } from "@/features/mahmud/components/ModeratorDocsPanel";
 import { ModeratorWorkerMonitor } from "@/features/alamin/ModeratorWorkerMonitor";
 import { ModeratorStopManager } from "@/features/alamin/ModeratorStopManager";
 
@@ -57,6 +59,7 @@ export default function ModeratorDashboardPage() {
     {}
   );
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [docsPending, setDocsPending] = useState(0);
 
   const loadQueue = useCallback(async () => {
     setLoading(true);
@@ -170,6 +173,12 @@ export default function ModeratorDashboardPage() {
       label: locale === "en" ? "ID Verification" : "আইডি যাচাই",
       icon: ShieldCheck,
       badge: pendingCount > 0 ? pendingCount : undefined,
+    },
+    {
+      id: "docs-orgs",
+      label: locale === "en" ? "Vehicles & Orgs" : "গাড়ি ও প্রতিষ্ঠান",
+      icon: CarFront,
+      badge: docsPending > 0 ? docsPending : undefined,
     },
     {
       id: "safety",
@@ -512,6 +521,10 @@ export default function ModeratorDashboardPage() {
       )}
 
       {activeTab === "id-reviews" && idQueueSection}
+
+      {activeTab === "docs-orgs" && (
+        <ModeratorDocsPanel onPendingChange={setDocsPending} />
+      )}
 
       {activeTab === "safety" && <ModeratorSafetyPanel />}
 

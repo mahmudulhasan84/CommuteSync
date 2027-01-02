@@ -28,6 +28,8 @@ interface VehicleRow {
   color: string;
   plateNumber: string;
   seatCount: number;
+  licenseNumber?: string | null;
+  docsVerified?: boolean;
 }
 
 interface RouteRow {
@@ -69,6 +71,8 @@ export const HostRideManager = React.memo(function HostRideManager() {
   const [vColor, setVColor] = useState("");
   const [vPlate, setVPlate] = useState("");
   const [vLicense, setVLicense] = useState("");
+  const [vDocDataUrl, setVDocDataUrl] = useState<string | null>(null);
+  const [vDocName, setVDocName] = useState("");
   const [vSeats, setVSeats] = useState(3);
 
   // Template form
@@ -118,6 +122,7 @@ export const HostRideManager = React.memo(function HostRideManager() {
         plateNumber: vPlate,
         passengerSeats: Number(vSeats),
         ...(vLicense.trim() ? { licenseNumber: vLicense.trim() } : {}),
+        ...(vDocDataUrl ? { fitnessDocUrl: vDocDataUrl } : {}),
       }),
     });
     const data = await res.json();
@@ -129,6 +134,8 @@ export const HostRideManager = React.memo(function HostRideManager() {
     setVColor("");
     setVPlate("");
     setVLicense("");
+    setVDocDataUrl(null);
+    setVDocName("");
     setSuccessMsg(
       locale === "bn"
         ? "গাড়ি যুক্ত হয়েছে — মডারেটর লাইসেন্স ও কাগজ অনুমোদন না দিলে রাইড চালু হবে না।"
@@ -257,6 +264,75 @@ export const HostRideManager = React.memo(function HostRideManager() {
             }
             className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900"
           />
+          <label className="block space-y-1 text-[11px] text-slate-600">
+            <span>
+              {locale === "bn"
+                ? "গাড়ির কাগজ / ফিটনেস ছবি (JPG/PNG, সর্বোচ্চ 500 KB — সিদ্ধান্তের পর মুছে যাবে)"
+                : "Vehicle paper / fitness photo (JPG/PNG, max 500 KB — auto-deleted after review)"}
+            </span>
+            <input
+              type="file"
+              accept="image/jpeg,image/png"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) {
+                  setVDocDataUrl(null);
+                  setVDocName("");
+                  return;
+                }
+                if (file.size > 500 * 1024) {
+                  setErrorMsg(
+                    locale === "bn"
+                      ? "ছবির সাইজ ৫০০ KB-এর মধ্যে হতে হবে।"
+                      : "Document photo must be 500 KB or smaller."
+                  );
+                  e.target.value = "";
+                  return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => {
+                  if (typeof reader.result === "string") {
+                    setVDocDataUrl(reader.result);
+                    setVDocName(file.name);
+                  }
+                };
+                reader.readAsDataURL(file);
+              }}
+              className="block w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
+            />
+            {vDocName && (
+              <span className="text-[11px] font-medium text-teal-700">✓ {vDocName}</span>
+            )}
+          </label>
+          {vehicles.length > 0 && (
+            <div className="space-y-1 pt-1">
+              {vehicles.map((v) => (
+                <div
+                  key={v.id}
+                  className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-1.5 text-[11px]"
+                >
+                  <span className="truncate font-medium text-slate-800">
+                    {v.model} ({v.plateNumber})
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      v.docsVerified
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    {v.docsVerified
+                      ? locale === "bn"
+                        ? "অনুমোদিত"
+                        : "Verified"
+                      : locale === "bn"
+                      ? "অনুমোদনের অপেক্ষায়"
+                      : "Pending Approval"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
           <div className="flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-slate-600">
               <span>{locale === "bn" ? "যাত্রী আসন (চালক বাদে):" : "Passenger Seats (excl. driver):"}</span>
