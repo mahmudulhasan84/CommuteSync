@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Users,
   CarFront,
-  ShieldCheck,
   ArrowRight,
   Clock,
   Armchair,
@@ -14,7 +13,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
 
-type RoleTab = "rider" | "host" | "moderator";
+type RoleTab = "rider" | "host";
 
 export function RolePreviewSection() {
   const { locale } = useLanguage();
@@ -147,63 +146,6 @@ export function RolePreviewSection() {
           : "একই প্রতিষ্ঠানের ভেরিফায়েড ইমেইল ম্যাচ",
       btnLabel: locale === "en" ? "Open Host Console" : "হোস্ট কনসোল খোলো",
       vehicleLine: "Honda Grace • Silver • Dhaka Metro-Ga 31-1042",
-    },
-    {
-      id: "moderator",
-      label: locale === "en" ? "Moderator" : "মডারেটর",
-      icon: ShieldCheck,
-      heading: locale === "en" ? "MODERATOR WORKSPACE" : "মডারেটর প্যানেল",
-      steps: [
-        {
-          title:
-            locale === "en"
-              ? "1. Privacy-First ID Review Queue"
-              : "১. গোপনীয়তা-সম্মত আইডি রিভিউ",
-          body:
-            locale === "en"
-              ? "Approve or reject institutional ID uploads — images are wiped automatically after decision."
-              : "প্রাতিষ্ঠানিক আইডি অনুমোদন/বাতিল করো; সিদ্ধান্তের পর ছবি অটোমেটিক মুছে যায়।",
-        },
-        {
-          title:
-            locale === "en"
-              ? "2. Stop Pin & Safety Management"
-              : "২. স্টপ পিন ও নিরাপত্তা ব্যবস্থাপনা",
-          body:
-            locale === "en"
-              ? "Review user-proposed pickup pins and respond to trip safety reports and SOS alerts."
-              : "নতুন স্টপ প্রস্তাব যাচাই করো এবং যেকোনো রিপোর্ট বা SOS অ্যালার্টে দ্রুত ব্যবস্থা নাও।",
-        },
-        {
-          title:
-            locale === "en"
-              ? "3. Audit Logs & Worker Health"
-              : "৩. অডিট লগ ও ওয়ার্কার মনিটর",
-          body:
-            locale === "en"
-              ? "Monitor background ride generation and monthly statement jobs with full audit trail."
-              : "ব্যাকগ্রাউন্ড জব, রাইড জেনারেশন ও মাসিক হিসাবের অডিট লগ নজরে রাখো।",
-        },
-      ],
-      ctaLabel: locale === "en" ? "Open Moderator View" : "মডারেটর প্যানেল খোলো",
-      ctaHref: "/dashboard/moderator",
-      cardTitle: locale === "en" ? "Campus Review Queue" : "ক্যাম্পাস রিভিউ কিউ",
-      cardBadge: locale === "en" ? "Moderator Only" : "শুধু মডারেটর",
-      cardSubBadge: locale === "en" ? "Audit Logged" : "অডিট সংরক্ষিত",
-      routeLabel: "BUET / DU / Corporate",
-      score: 100,
-      time: locale === "en" ? "Real-time" : "তাৎক্ষণিক",
-      seats: locale === "en" ? "Zero NID Stored" : "কোনো NID নেই",
-      fare: locale === "en" ? "Auto-Wiped IDs" : "ছবি অটো-ডিলিট",
-      banner:
-        locale === "en"
-          ? "Protected by cs_session & role guards"
-          : "সেশন ও রোল গার্ড দিয়ে সুরক্ষিত",
-      btnLabel: locale === "en" ? "Review Queue" : "কিউ দেখো",
-      vehicleLine:
-        locale === "en"
-          ? "Closed community moderation · Asia/Dhaka"
-          : "ক্লোজড কমিউনিটি মডারেশন · ঢাকা সময়",
     },
   ];
 
