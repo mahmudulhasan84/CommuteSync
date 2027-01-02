@@ -98,6 +98,14 @@ async function validateAndSaveTemplate(
     return apiError("VEHICLE_NOT_FOUND", "আপনার নিবন্ধিত গাড়ি পাওয়া যায়নি।", 404);
   }
 
+  if (!vehicle.docsVerified) {
+    return apiError(
+      "VEHICLE_DOCS_UNVERIFIED",
+      "মডারেটর কর্তৃক ড্রাইভিং লাইসেন্স ও গাড়ির কাগজ অনুমোদনের আগে রাইড চালু করা যাবে না।",
+      403
+    );
+  }
+
   if (!route) {
     return apiError("ROUTE_NOT_FOUND", "নির্বাচিত রুট পাওয়া যায়নি।", 404);
   }

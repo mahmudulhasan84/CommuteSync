@@ -124,14 +124,25 @@ model Institution {
   memberships Membership[]
 }
 
+model InstitutionRequest {
+  id          String          @id @default(cuid())
+  name        String
+  domain      String
+  type        InstitutionType @default(CAMPUS)
+  requestedBy String
+  status      IdReviewStatus  @default(PENDING)
+  createdAt   DateTime        @default(now())
+}
+
 model User {
   id            String     @id @default(cuid())
   name          String
   email         String     @unique
   emailVerified Boolean    @default(false)
   image         String?
-  gender        Gender     @default(UNSPECIFIED) // H-13 women-only check
-  language      String     @default("en") // H-14 ("en" | "bn")
+  gender         Gender     @default(UNSPECIFIED) // H-13 women-only check
+  genderVerified Boolean    @default(false) // Confirmed by moderator during ID review
+  language       String     @default("en") // H-14 ("en" | "bn")
   status        UserStatus @default(PENDING) // H-02 gate
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
@@ -337,8 +348,13 @@ model Vehicle {
   model       String
   color       String
   plateNumber String         @unique
-  seatCount   Int
-  createdAt   DateTime       @default(now())
+  seatCount      Int
+  licenseNumber  String?
+  fitnessDocUrl  String?
+  docsVerified   Boolean        @default(false)
+  docsVerifiedAt DateTime?
+  docsReviewNote String?
+  createdAt      DateTime       @default(now())
   owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   templates   RideTemplate[]
   rides       Ride[]

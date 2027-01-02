@@ -68,6 +68,7 @@ export const HostRideManager = React.memo(function HostRideManager() {
   const [vModel, setVModel] = useState("");
   const [vColor, setVColor] = useState("");
   const [vPlate, setVPlate] = useState("");
+  const [vLicense, setVLicense] = useState("");
   const [vSeats, setVSeats] = useState(3);
 
   // Template form
@@ -116,6 +117,7 @@ export const HostRideManager = React.memo(function HostRideManager() {
         color: vColor,
         plateNumber: vPlate,
         passengerSeats: Number(vSeats),
+        ...(vLicense.trim() ? { licenseNumber: vLicense.trim() } : {}),
       }),
     });
     const data = await res.json();
@@ -126,7 +128,12 @@ export const HostRideManager = React.memo(function HostRideManager() {
     setVModel("");
     setVColor("");
     setVPlate("");
-    setSuccessMsg(locale === "bn" ? "গাড়ি যুক্ত হয়েছে।" : "Vehicle added.");
+    setVLicense("");
+    setSuccessMsg(
+      locale === "bn"
+        ? "গাড়ি যুক্ত হয়েছে — মডারেটর লাইসেন্স ও কাগজ অনুমোদন না দিলে রাইড চালু হবে না।"
+        : "Vehicle added — moderator must approve license & papers before rides can go live."
+    );
     await loadData();
   };
 
@@ -240,6 +247,16 @@ export const HostRideManager = React.memo(function HostRideManager() {
               className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-slate-900"
             />
           </div>
+          <input
+            value={vLicense}
+            onChange={(e) => setVLicense(e.target.value)}
+            placeholder={
+              locale === "bn"
+                ? "ড্রাইভিং লাইসেন্স নম্বর (রাইড চালুর আগে মডারেটর যাচাই করবে)"
+                : "Driving license number (verified by moderator before rides go live)"
+            }
+            className="w-full min-h-[40px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900"
+          />
           <div className="flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-slate-600">
               <span>{locale === "bn" ? "যাত্রী আসন (চালক বাদে):" : "Passenger Seats (excl. driver):"}</span>

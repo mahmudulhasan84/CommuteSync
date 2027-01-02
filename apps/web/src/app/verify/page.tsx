@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -37,6 +37,64 @@ export default function VerifyPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submittedReviewId, setSubmittedReviewId] = useState<string | null>(null);
+  const [gender, setGender] = useState<"FEMALE" | "MALE" | "OTHER">("MALE");
+  const [showOrgReq, setShowOrgReq] = useState(false);
+  const [orgReqName, setOrgReqName] = useState("");
+  const [orgReqDomain, setOrgReqDomain] = useState("");
+  const [orgReqMsg, setOrgReqMsg] = useState<string | null>(null);
+
+  // Auto-fill signed-in user info so they never type the same data twice (#11)
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then(async (r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const u = data?.user as
+          | { name?: string; email?: string; gender?: string }
+          | undefined;
+        if (!u) return;
+        if (u.name) setFullName((prev) => prev || u.name!);
+        if (u.email && u.email.includes("@")) {
+          const [prefix, domain] = u.email.split("@");
+          setEmailPrefix((prev) => prev || prefix);
+          if (ORGANIZATIONS.some((o) => o.domain === domain)) {
+            setOrgDomain(domain);
+          }
+        }
+        if (u.gender === "FEMALE" || u.gender === "MALE" || u.gender === "OTHER") {
+          setGender(u.gender);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleRequestInstitution = async () => {
+    setOrgReqMsg(null);
+    const res = await fetch("/api/institutions/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: orgReqName.trim(),
+        domain: orgReqDomain.trim(),
+        type: "CAMPUS",
+        requestedBy: `${emailPrefix || "user"}@${orgDomain}`.toLowerCase(),
+      }),
+    });
+    if (!res.ok) {
+      setOrgReqMsg(
+        locale === "en"
+          ? "Please enter institution name, domain, and email."
+          : "প্রতিষ্ঠানের নাম, ডোমেইন ও ইমেইল সঠিকভাবে দাও।"
+      );
+      return;
+    }
+    setOrgReqMsg(
+      locale === "en"
+        ? "Request submitted! A moderator will review and add your institution."
+        : "অনুরোধ জমা হয়েছে! মডারেটর যাচাই করে তোমার প্রতিষ্ঠান যুক্ত করবেন।"
+    );
+    setOrgReqName("");
+    setOrgReqDomain("");
+  };
 
   const MAX_BYTES = 1 * 1024 * 1024; // 1 MB
 
@@ -106,6 +164,13 @@ export default function VerifyPage() {
 
     setSubmitting(true);
     try {
+      // Save gender preference cleanly for Women-Only verification (#4)
+      await fetch("/api/auth/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ gender }),
+      }).catch(() => {});
+
       const formData = new FormData();
       formData.append("consent", "true");
       formData.append("idNumber", idNumber.trim());
@@ -293,8 +358,67 @@ export default function VerifyPage() {
                       </option>
                     ))}
                   </select>
+                  <button
+                    type="button"
+                    onClick={() => setShowOrgReq((v) => !v)}
+                    className="mt-1 text-[11px] font-semibold text-emerald-dark hover:underline cursor-pointer"
+                  >
+                    {locale === "en"
+                      ? "Institution not listed? Request to add"
+                      : "তালিকায় তোমার প্রতিষ্ঠান নেই? যোগ করার অনুরোধ করো"}
+                  </button>
                 </label>
               </div>
+
+              {showOrgReq && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-soft/40 p-3 space-y-2">
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <input
+                      value={orgReqName}
+                      onChange={(e) => setOrgReqName(e.target.value)}
+                      placeholder={locale === "en" ? "Institution name" : "প্রতিষ্ঠানের নাম"}
+                      className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink"
+                    />
+                    <input
+                      value={orgReqDomain}
+                      onChange={(e) => setOrgReqDomain(e.target.value)}
+                      placeholder={locale === "en" ? "Email domain (e.g. kuet.ac.bd)" : "ইমেইল ডোমেইন (যেমন kuet.ac.bd)"}
+                      className="h-9 rounded-lg border border-line-strong bg-white px-3 text-xs text-ink"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    {orgReqMsg ? (
+                      <span className="text-[11px] font-medium text-emerald-dark">{orgReqMsg}</span>
+                    ) : (
+                      <span />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleRequestInstitution()}
+                      className="rounded-lg bg-emerald-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-dark cursor-pointer"
+                    >
+                      {locale === "en" ? "Submit Request" : "অনুরোধ পাঠাও"}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <label className="block max-w-xs">
+                <span className="mb-1.5 block text-xs font-semibold text-ink-secondary">
+                  {locale === "en"
+                    ? "Gender (for Women-Only safety verification)"
+                    : "লিঙ্গ (শুধু নারী রাইড নিরাপত্তার জন্য)"}
+                </span>
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as "FEMALE" | "MALE" | "OTHER")}
+                  className="h-10 w-full rounded-lg border border-line-strong bg-canvas px-3 text-sm text-ink"
+                >
+                  <option value="MALE">{locale === "en" ? "Male" : "পুরুষ"}</option>
+                  <option value="FEMALE">{locale === "en" ? "Female" : "নারী"}</option>
+                  <option value="OTHER">{locale === "en" ? "Other" : "অন্যান্য"}</option>
+                </select>
+              </label>
 
               <div className="grid gap-4 sm:grid-cols-3">
                 <label className="block sm:col-span-2">

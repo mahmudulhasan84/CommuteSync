@@ -9,6 +9,7 @@ const createVehicleSchema = z.object({
   color: z.string().trim().min(2).max(30),
   plateNumber: z.string().trim().min(4).max(30),
   passengerSeats: z.number().int().min(1).max(15),
+  licenseNumber: z.string().trim().min(4).max(40).optional(),
 });
 
 export async function GET(req: Request) {
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
     return apiError("INVALID_INPUT", "গাড়ির তথ্য সঠিকভাবে দিন (আসন সংখ্যা ও নম্বর প্লেট যাচাই করুন)।", 400);
   }
 
-  const { type, model, color, plateNumber, passengerSeats } = parsed.data;
+  const { type, model, color, plateNumber, passengerSeats, licenseNumber } = parsed.data;
   const formattedModel = model.toUpperCase().includes(`[${type}]`)
     ? model
     : `[${type}] ${model}`;
@@ -53,6 +54,8 @@ export async function POST(req: Request) {
       color,
       plateNumber,
       seatCount: passengerSeats,
+      licenseNumber: licenseNumber ?? null,
+      docsVerified: false,
     },
   });
 

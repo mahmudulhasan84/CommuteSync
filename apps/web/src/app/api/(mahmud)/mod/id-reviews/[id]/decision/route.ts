@@ -13,6 +13,7 @@ export async function POST(
     const body = (await req.json()) as {
       decision?: "APPROVED" | "REJECTED";
       reason?: string;
+      genderVerified?: boolean;
     };
 
     if (body.decision !== "APPROVED" && body.decision !== "REJECTED") {
@@ -59,7 +60,10 @@ export async function POST(
       if (validated.nextStatus === "APPROVED") {
         await tx.user.update({
           where: { id: review.userId },
-          data: { status: "VERIFIED" },
+          data: {
+            status: "VERIFIED",
+            ...(body.genderVerified === true ? { genderVerified: true } : {}),
+          },
         });
       }
 

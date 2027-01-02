@@ -88,6 +88,14 @@ export async function POST(req: Request) {
       }
     }
 
+    if (ride.isWomenOnly && (ctx.gender !== "FEMALE" || !ctx.genderVerified)) {
+      return jsonError(
+        403,
+        "WOMEN_ONLY_UNVERIFIED",
+        "Women-Only রাইডে বুক করতে মডারেটর-যাচাইকৃত নারী অ্যাকাউন্ট প্রয়োজন।"
+      );
+    }
+
     validateBookingRequest({
       userId: ctx.userId,
       userStatus: ctx.status,

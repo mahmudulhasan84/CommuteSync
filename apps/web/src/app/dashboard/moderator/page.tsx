@@ -52,6 +52,7 @@ export default function ModeratorDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [decidingId, setDecidingId] = useState<string | null>(null);
+  const [genderCheckedMap, setGenderCheckedMap] = useState<Record<string, boolean>>({});
   const [rejectReasons, setRejectReasons] = useState<Record<string, string>>(
     {}
   );
@@ -124,6 +125,7 @@ export default function ModeratorDashboardPage() {
           body: JSON.stringify({
             decision,
             reason: decision === "REJECTED" ? reason : undefined,
+            genderVerified: decision === "APPROVED" ? Boolean(genderCheckedMap[id]) : undefined,
           }),
         }
       );
@@ -285,6 +287,20 @@ export default function ModeratorDashboardPage() {
                             {locale === "en" ? "View ID" : "ছবি দেখো"}
                           </span>
                         </button>
+                        <label className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-canvas px-2 text-[11px] font-medium text-ink-secondary cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(genderCheckedMap[item.id])}
+                            onChange={(e) =>
+                              setGenderCheckedMap((prev) => ({
+                                ...prev,
+                                [item.id]: e.target.checked,
+                              }))
+                            }
+                            className="h-3.5 w-3.5 accent-emerald-brand"
+                          />
+                          <span>{locale === "en" ? "Female verified" : "নারী যাচাইকৃত"}</span>
+                        </label>
                         <button
                           type="button"
                           disabled={decidingId === item.id}

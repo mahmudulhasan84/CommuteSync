@@ -82,6 +82,8 @@ export async function getSessionUser(): Promise<
     email: string;
     name: string;
     gender: "FEMALE" | "MALE" | "OTHER" | "UNSPECIFIED";
+    genderVerified: boolean;
+    institutionName: string;
     language: "en" | "bn";
     emailVerified: boolean;
   }) | null
@@ -96,7 +98,7 @@ export async function getSessionUser(): Promise<
     include: {
       user: {
         include: {
-          memberships: true,
+          memberships: { include: { institution: true } },
         },
       },
     },
@@ -109,16 +111,19 @@ export async function getSessionUser(): Promise<
   const user = session.user;
   const firstMembership = user.memberships[0];
   const institutionId = firstMembership?.institutionId ?? "";
+  const institutionName = firstMembership?.institution?.name ?? "";
   const roles = user.memberships.map((m) => m.role as RoleCode);
 
   return {
     userId: user.id,
     institutionId,
+    institutionName,
     status: user.status,
     roles,
     email: user.email,
     name: user.name,
     gender: user.gender,
+    genderVerified: user.genderVerified,
     language: user.language === "bn" ? "bn" : "en",
     emailVerified: user.emailVerified,
   };
