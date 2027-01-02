@@ -19,6 +19,7 @@ import {
 import { CorridorMapSvg } from "@/components/CorridorMapSvg";
 import { CORRIDORS } from "@/lib/data";
 import { useLanguage } from "@/lib/language-context";
+import { useIsFemale } from "@/lib/use-is-female";
 import { formatBDT, formatNumber, t } from "@/lib/i18n";
 import { MyBookingsPanel } from "@/features/mahmud/components/MyBookingsPanel";
 import { OverdueBanner } from "@/features/alamin/OverdueBanner";
@@ -48,6 +49,7 @@ export default function RiderDashboardPage() {
     "wed",
     "thu",
   ]);
+  const isFemale = useIsFemale();
   const [womenOnly, setWomenOnly] = useState(false);
 
   const corridor = CORRIDORS[1]; // Mirpur 10 -> BUET
@@ -350,24 +352,26 @@ export default function RiderDashboardPage() {
                   <h2 className="text-base font-bold text-ink">
                     {locale === "en" ? "Upcoming Rides" : "আসন্ন রাইড"}
                   </h2>
-                  <label className="inline-flex items-center gap-2 text-xs font-medium text-ink-secondary cursor-pointer">
-                    <span>{locale === "en" ? "Women-only" : "শুধু নারী"}</span>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={womenOnly}
-                      onClick={() => setWomenOnly((v) => !v)}
-                      className={`relative h-5 w-9 rounded-full transition-colors cursor-pointer ${
-                        womenOnly ? "bg-emerald-brand" : "bg-line-strong"
-                      }`}
-                    >
-                      <span
-                        className={`block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
-                          womenOnly ? "translate-x-4.5" : "translate-x-1"
+                  {isFemale && (
+                    <label className="inline-flex items-center gap-2 text-xs font-medium text-ink-secondary cursor-pointer">
+                      <span>{locale === "en" ? "Women-only" : "শুধু নারী"}</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={womenOnly}
+                        onClick={() => setWomenOnly((v) => !v)}
+                        className={`relative h-5 w-9 rounded-full transition-colors cursor-pointer ${
+                          womenOnly ? "bg-emerald-brand" : "bg-line-strong"
                         }`}
-                      />
-                    </button>
-                  </label>
+                      >
+                        <span
+                          className={`block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
+                            womenOnly ? "translate-x-4.5" : "translate-x-1"
+                          }`}
+                        />
+                      </button>
+                    </label>
+                  )}
                 </div>
 
                 <div className="mt-4 space-y-2.5">

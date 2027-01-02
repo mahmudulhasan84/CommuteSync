@@ -10,9 +10,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
+import { useIsFemale } from "@/lib/use-is-female";
 
 export function HostControlsPanel() {
   const { locale } = useLanguage();
+  const isFemale = useIsFemale();
 
   // Boarding PIN check-in (H-11)
   const [bookingId, setBookingId] = useState("");
@@ -277,37 +279,39 @@ export function HostControlsPanel() {
         </form>
       </div>
 
-      {/* Women-Only Policy Toggle */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-tint/60 p-4">
-        <div className="flex items-start gap-2.5">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-brand" />
-          <div>
-            <p className="text-xs font-bold text-ink">
-              {locale === "en" ? "Women-only ride preference" : "শুধুমাত্র নারী-রাইড নীতি"}
-            </p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-ink-secondary">
-              {locale === "en"
-                ? "When enabled for a published ride, only verified female riders can see or request seats. Gender changes require moderator approval."
-                : "চালু থাকলে শুধুমাত্র ভেরিফায়েড নারী যাত্রীরা এই রাইড দেখতে ও আসনের অনুরোধ করতে পারবেন। জেন্ডার পরিবর্তন করতে মডারেটর অনুমোদন লাগে।"}
-            </p>
+      {/* Women-Only Policy Toggle (visible only to female accounts) */}
+      {isFemale && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-tint/60 p-4">
+          <div className="flex items-start gap-2.5">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-brand" />
+            <div>
+              <p className="text-xs font-bold text-ink">
+                {locale === "en" ? "Women-only ride preference" : "শুধুমাত্র নারী-রাইড নীতি"}
+              </p>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-ink-secondary">
+                {locale === "en"
+                  ? "When enabled for a published ride, only verified female riders can see or request seats. Gender changes require moderator approval."
+                  : "চালু থাকলে শুধুমাত্র ভেরিফায়েড নারী যাত্রীরা এই রাইড দেখতে ও আসনের অনুরোধ করতে পারবেন। জেন্ডার পরিবর্তন করতে মডারেটর অনুমোদন লাগে।"}
+              </p>
+            </div>
           </div>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={womenOnly}
-          onClick={() => setWomenOnly((v) => !v)}
-          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-            womenOnly ? "bg-emerald-brand" : "bg-line-strong"
-          }`}
-        >
-          <span
-            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-              womenOnly ? "translate-x-6" : "translate-x-1"
+          <button
+            type="button"
+            role="switch"
+            aria-checked={womenOnly}
+            onClick={() => setWomenOnly((v) => !v)}
+            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+              womenOnly ? "bg-emerald-brand" : "bg-line-strong"
             }`}
-          />
-        </button>
-      </div>
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                womenOnly ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+      )}
     </section>
   );
 }

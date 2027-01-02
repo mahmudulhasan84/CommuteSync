@@ -14,6 +14,7 @@ import {
   ArrowLeftRight,
 } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
+import { useIsFemale } from "@/lib/use-is-female";
 import { CORRIDORS } from "@/lib/data";
 
 // Single source of truth derived directly from CORRIDORS
@@ -29,11 +30,12 @@ const STOPS = Array.from(
 export function HeroSection() {
   const { locale } = useLanguage();
   const router = useRouter();
+  const isFemale = useIsFemale();
   const [mode, setMode] = useState<"carpool" | "microbus" | "cng">("carpool");
   const [fromStop, setFromStop] = useState("kuril");
   const [toStop, setToStop] = useState("malibag");
   const [time, setTime] = useState("08:15");
-  const [womenOnly, setWomenOnly] = useState(true);
+  const [womenOnly, setWomenOnly] = useState(false);
 
   const handleMatchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -174,7 +176,7 @@ export function HeroSection() {
                 </div>
               </label>
 
-              <label className="block space-y-1">
+              <label className={`block space-y-1 ${isFemale ? "" : "sm:col-span-2"}`}>
                 <span className="text-[11px] font-semibold text-ink-secondary">
                   {locale === "en" ? "Time" : "যাত্রার সময়"}
                 </span>
@@ -189,29 +191,31 @@ export function HeroSection() {
                 </div>
               </label>
 
-              <div className="flex flex-col justify-end">
-                <div className="flex h-11 items-center justify-between gap-2 rounded-xl border border-line bg-canvas/70 px-3">
-                  <span className="truncate text-xs font-semibold text-ink">
-                    {locale === "en" ? "Women-Only" : "শুধু নারী"}
-                  </span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={womenOnly}
-                    aria-label="Toggle women-only pool filter"
-                    onClick={() => setWomenOnly((v) => !v)}
-                    className={`relative h-5 w-10 shrink-0 rounded-full transition-colors cursor-pointer ${
-                      womenOnly ? "bg-emerald-brand" : "bg-slate-300"
-                    }`}
-                  >
-                    <span
-                      className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
-                        womenOnly ? "translate-x-5" : "translate-x-0"
+              {isFemale && (
+                <div className="flex flex-col justify-end">
+                  <div className="flex h-11 items-center justify-between gap-2 rounded-xl border border-line bg-canvas/70 px-3">
+                    <span className="truncate text-xs font-semibold text-ink">
+                      {locale === "en" ? "Women-Only" : "শুধু নারী"}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={womenOnly}
+                      aria-label="Toggle women-only pool filter"
+                      onClick={() => setWomenOnly((v) => !v)}
+                      className={`relative h-5 w-10 shrink-0 rounded-full transition-colors cursor-pointer ${
+                        womenOnly ? "bg-emerald-brand" : "bg-slate-300"
                       }`}
-                    />
-                  </button>
+                    >
+                      <span
+                        className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                          womenOnly ? "translate-x-5" : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             <button

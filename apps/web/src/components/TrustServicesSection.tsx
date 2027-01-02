@@ -11,9 +11,11 @@ import {
   Star,
 } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
+import { useIsFemale } from "@/lib/use-is-female";
 
 export function TrustServicesSection() {
   const { locale } = useLanguage();
+  const isFemale = useIsFemale();
   const [womenOnlyPreview, setWomenOnlyPreview] = useState(true);
 
   return (
@@ -151,36 +153,38 @@ export function TrustServicesSection() {
                 : "কার সাথে যাতায়াত করবে নিজেই বাছাই করো"}
             </p>
 
-            <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-line bg-canvas/80 p-3">
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-ink">
-                  {locale === "en"
-                    ? `Women-Only ${womenOnlyPreview ? "ON" : "OFF"}`
-                    : `শুধু নারী ${womenOnlyPreview ? "চালু" : "বন্ধ"}`}
+            {isFemale && (
+              <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-line bg-canvas/80 p-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-ink">
+                    {locale === "en"
+                      ? `Women-Only ${womenOnlyPreview ? "ON" : "OFF"}`
+                      : `শুধু নারী ${womenOnlyPreview ? "চালু" : "বন্ধ"}`}
+                  </div>
+                  <div className="text-[10px] text-ink-muted">
+                    {locale === "en"
+                      ? "Filter women-only pools"
+                      : "নারী-বান্ধব পুল ফিল্টার"}
+                  </div>
                 </div>
-                <div className="text-[10px] text-ink-muted">
-                  {locale === "en"
-                    ? "Filter women-only pools"
-                    : "নারী-বান্ধব পুল ফিল্টার"}
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={womenOnlyPreview}
-                aria-label="Toggle women-only filter preview"
-                onClick={() => setWomenOnlyPreview((v) => !v)}
-                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
-                  womenOnlyPreview ? "bg-emerald-brand" : "bg-slate-300"
-                }`}
-              >
-                <span
-                  className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                    womenOnlyPreview ? "translate-x-5" : "translate-x-0"
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={womenOnlyPreview}
+                  aria-label="Toggle women-only filter preview"
+                  onClick={() => setWomenOnlyPreview((v) => !v)}
+                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors cursor-pointer ${
+                    womenOnlyPreview ? "bg-emerald-brand" : "bg-slate-300"
                   }`}
-                />
-              </button>
-            </div>
+                >
+                  <span
+                    className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                      womenOnlyPreview ? "translate-x-5" : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
+            )}
 
             <div className="mt-5 flex flex-1 flex-col items-center justify-center">
               <div className="relative h-28 w-28">
