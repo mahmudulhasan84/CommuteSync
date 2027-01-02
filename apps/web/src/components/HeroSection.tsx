@@ -40,12 +40,24 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#eef7f1] pb-14 pt-8 sm:pb-20 sm:pt-12">
-      <div className="transit-paper-grid pointer-events-none absolute inset-0 opacity-45" />
+    <section className="relative overflow-hidden bg-[#eef7f1] pb-14 pt-8 sm:min-h-[600px] sm:pb-16 sm:pt-12 lg:flex lg:min-h-[640px] lg:items-center">
+      {/* Full-bleed Hero Background Photo */}
+      <img
+        src="/images/hero-commute-bg.jpg"
+        alt={
+          locale === "en"
+            ? "Verified Dhaka students and colleagues boarding a shared carpool near Metro Rail"
+            : "ঢাকায় মেট্রোরেলের পাশে ভেরিফায়েড শিক্ষার্থী ও সহকর্মীদের শেয়ার্ড কারপুল"
+        }
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[70%_center] sm:object-right"
+      />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">
+      {/* Soft readability gradient on left side / mobile */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#eef7f1]/95 via-[#eef7f1]/80 to-transparent lg:from-white/75 lg:via-white/35 lg:to-transparent" />
+
+      <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Left Column: Headline + Quick Route Matcher Card */}
-        <div className="space-y-6 lg:col-span-6">
+        <div className="max-w-xl space-y-6">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-soft px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-dark">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-brand" />
@@ -206,80 +218,6 @@ export function HeroSection() {
               </span>
             </p>
           </form>
-        </div>
-
-        {/* Right Column: Isometric 3D Dhaka Map Illustration + Clean Floating Cards */}
-        <div className="relative lg:col-span-6">
-          <div className="relative mx-auto aspect-[4/3] w-full max-w-xl overflow-hidden rounded-3xl border border-line/70 bg-[#f7faf9] shadow-[0_20px_50px_-20px_rgba(15,23,42,0.16)]">
-            <img
-              src="/images/hero-dhaka-map.jpg"
-              alt={
-                locale === "en"
-                  ? "Isometric illustration of Dhaka commute corridor"
-                  : "ঢাকার শেয়ার্ড রুট করিডোরের ইলাস্ট্রেশন"
-              }
-              className="h-full w-full object-cover"
-            />
-
-            {/* Soft top/bottom readability sheen */}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/25 via-transparent to-white/10" />
-
-            {/* Floating Match Score Card (Top-Left) */}
-            <div className="absolute left-3 top-3 flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-sm sm:left-5 sm:top-5 sm:px-3.5 sm:py-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-soft text-emerald-brand">
-                <CheckCircle2 className="h-4 w-4" />
-              </div>
-              <div className="leading-tight">
-                <div className="text-xs font-bold text-ink sm:text-sm">
-                  {locale === "en" ? "Match Score 94/100" : "ম্যাচ স্কোর ৯৪/১০০"}
-                </div>
-                <div className="text-[10px] text-ink-muted">
-                  {locale === "en" ? "Colleague Match" : "সহকর্মী ম্যাচ"}
-                </div>
-              </div>
-            </div>
-
-            {/* Floating Fair Split Card (Mid-Right) */}
-            <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-sm sm:right-5 sm:px-3.5 sm:py-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-soft text-xs font-extrabold text-amber-brand">
-                ৳87
-              </div>
-              <div className="leading-tight">
-                <div className="text-xs font-bold text-ink sm:text-sm">
-                  {locale === "en" ? "৳87 Fair Split" : "৳৮৭ ন্যায্য ভাগ"}
-                </div>
-                <div className="text-[10px] text-ink-muted">
-                  {locale === "en" ? "Per Rider · 4-Way Split" : "প্রতি যাত্রী · ৪ জনে ভাগ"}
-                </div>
-              </div>
-            </div>
-
-            {/* Floating Verified IDs Card (Bottom-Left) — Policy Compliant: NO NID */}
-            <div className="absolute bottom-3 left-3 flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-sm sm:bottom-5 sm:left-5 sm:px-3.5 sm:py-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-soft text-emerald-brand">
-                <ShieldCheck className="h-4 w-4" />
-              </div>
-              <div className="leading-tight">
-                <div className="text-xs font-bold text-ink sm:text-sm">
-                  {locale === "en" ? "100% Verified IDs" : "১০০% যাচাইকৃত আইডি"}
-                </div>
-                <div className="text-[10px] text-ink-muted">
-                  {locale === "en"
-                    ? "Campus & Office Email Verified"
-                    : "ক্যাম্পাস ও অফিস ইমেইল যাচাইকৃত"}
-                </div>
-              </div>
-            </div>
-
-            {/* Clean Corridor Stop Label Strip (Bottom-Right) */}
-            <div className="absolute bottom-3 right-3 hidden items-center gap-1 rounded-full bg-white/92 px-2.5 py-1 text-[10px] font-bold text-emerald-dark shadow sm:inline-flex">
-              <span>{locale === "en" ? "Kuril" : "কুড়িল"}</span>
-              <span className="text-ink-muted">→</span>
-              <span>{locale === "en" ? "Badda" : "বাড্ডা"}</span>
-              <span className="text-ink-muted">→</span>
-              <span>{locale === "en" ? "Malibag" : "মালিবাগ"}</span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
