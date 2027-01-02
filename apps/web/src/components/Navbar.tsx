@@ -60,27 +60,15 @@ export function Navbar() {
     };
   }, [pathname]);
 
-  const primaryRole: "PASSENGER" | "HOST" | "MODERATOR" = user?.roles?.includes(
-    "MODERATOR"
-  )
-    ? "MODERATOR"
-    : user?.roles?.includes("HOST")
+  const primaryRole: "PASSENGER" | "HOST" = user?.roles?.includes("HOST")
     ? "HOST"
     : "PASSENGER";
 
   const dashboardHref =
-    primaryRole === "MODERATOR"
-      ? "/moderator"
-      : primaryRole === "HOST"
-      ? "/dashboard/host"
-      : "/dashboard/rider";
+    primaryRole === "HOST" ? "/dashboard/host" : "/dashboard/rider";
 
   const roleLabel =
-    primaryRole === "MODERATOR"
-      ? locale === "en"
-        ? "Moderator"
-        : "মডারেটর"
-      : primaryRole === "HOST"
+    primaryRole === "HOST"
       ? locale === "en"
         ? "Host"
         : "হোস্ট"

@@ -5,6 +5,7 @@ import { assertAuthorized, type AuthGuardContext, type RoleCode } from "../auth-
 import { AppError } from "../errors";
 
 export const SESSION_COOKIE_NAME = "cs_session";
+export const MOD_SESSION_COOKIE_NAME = "cs_mod_session";
 const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 
 export function getAuthSecret(): string {
@@ -77,7 +78,29 @@ export async function clearSessionCookie(): Promise<void> {
   });
 }
 
-export async function getSessionUser(): Promise<
+export async function setModSessionCookie(rawToken: string, expiresAt: Date): Promise<void> {
+  const store = await cookies();
+  store.set(MOD_SESSION_COOKIE_NAME, rawToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    expires: expiresAt,
+  });
+}
+
+export async function clearModSessionCookie(): Promise<void> {
+  const store = await cookies();
+  store.set(MOD_SESSION_COOKIE_NAME, "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 0,
+  });
+}
+
+async function getSessionUserByCookie(cookieName: string): Promise<
   (AuthGuardContext & {
     email: string;
     name: string;
@@ -89,7 +112,7 @@ export async function getSessionUser(): Promise<
   }) | null
 > {
   const store = await cookies();
-  const rawToken = store.get(SESSION_COOKIE_NAME)?.value;
+  const rawToken = store.get(cookieName)?.value;
   if (!rawToken) return null;
 
   const tokenHash = hashSessionToken(rawToken);
@@ -129,15 +152,27 @@ export async function getSessionUser(): Promise<
   };
 }
 
+export async function getSessionUser() {
+  return getSessionUserByCookie(SESSION_COOKIE_NAME);
+}
+
+export async function getModeratorSessionUser() {
+  return getSessionUserByCookie(MOD_SESSION_COOKIE_NAME);
+}
+
 /**
  * Spec-mandated requireUser(role) guard.
- * ALWAYS reads fresh status & roles from DB so suspension applies immediately.
+ * Reads `cs_mod_session` exclusively for MODERATOR routes so moderator and
+ * regular user sessions never collide or overwrite each other.
  */
 export async function requireUser(
   requiredRole?: RoleCode,
   options?: { requireVerified?: boolean; targetInstitutionId?: string }
 ) {
-  const ctx = await getSessionUser();
+  const ctx =
+    requiredRole === "MODERATOR"
+      ? await getModeratorSessionUser()
+      : await getSessionUser();
   assertAuthorized(ctx, {
     requiredRole,
     requireVerified: options?.requireVerified,

@@ -17,7 +17,7 @@ export default function ModeratorLoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await fetch("/api/mod/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -25,13 +25,6 @@ export default function ModeratorLoginPage() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data?.error?.message ?? "লগইন ব্যর্থ হয়েছে। ইমেইল ও পাসওয়ার্ড চেক করো।");
-        return;
-      }
-      const roles: string[] = Array.isArray(data?.user?.roles) ? data.user.roles : [];
-      if (!roles.includes("MODERATOR")) {
-        // Immediately revoke non-moderator session on the moderator portal
-        await fetch("/api/auth/logout", { method: "POST" });
-        setError("এই অ্যাকাউন্টটি মডারেটর নয়। শুধু অনুমোদিত মডারেটরই এখানে লগইন করতে পারবেন।");
         return;
       }
       router.push("/moderator");

@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { wakeWorker, type WorkerWakePayload } from "@commutesync/core";
 import { PgBoss } from "pg-boss";
-import { getSessionUser } from "@/features/mahmud/lib/server/session";
+import {
+  getModeratorSessionUser,
+  getSessionUser,
+} from "@/features/mahmud/lib/server/session";
 
 export interface ApiErrorBody {
   error: {
@@ -34,7 +37,13 @@ export async function requireUser(
   _req: Request,
   allowedRoles?: Array<"HOST" | "PASSENGER" | "MODERATOR">
 ): Promise<{ user: AuthUserContext } | { response: NextResponse<ApiErrorBody> }> {
-  const sessionUser = await getSessionUser();
+  const modOnly =
+    Boolean(allowedRoles) &&
+    allowedRoles!.length === 1 &&
+    allowedRoles![0] === "MODERATOR";
+  const sessionUser = modOnly
+    ? await getModeratorSessionUser()
+    : await getSessionUser();
 
   if (!sessionUser) {
     return { response: apiError("UNAUTHORIZED", "অনুগ্রহ করে আগে লগইন করুন।", 401) };

@@ -174,7 +174,7 @@ export function ModeratorControlCenter({
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await fetch("/api/mod/auth/logout", { method: "POST" });
       router.push("/moderator/login");
       router.refresh();
     } finally {

@@ -43,8 +43,6 @@ export default function LoginPage() {
       const roles: string[] = Array.isArray(data?.user?.roles) ? data.user.roles : [];
       if (status === "PENDING") {
         router.push("/pending-verification");
-      } else if (roles.includes("MODERATOR")) {
-        router.push("/moderator");
       } else if (roles.includes("HOST")) {
         router.push("/dashboard/host");
       } else {
