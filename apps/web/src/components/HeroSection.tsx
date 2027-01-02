@@ -52,12 +52,12 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[70%_center] sm:object-right"
       />
 
-      {/* Soft readability gradient on left side / mobile */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#eef7f1]/95 via-[#eef7f1]/80 to-transparent lg:from-white/75 lg:via-white/35 lg:to-transparent" />
+      {/* Subtle readability overlay on mobile only — desktop stays 100% sharp & untouched */}
+      <div className="pointer-events-none absolute inset-0 bg-[#eef7f1]/75 lg:hidden" />
 
       <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Left Column: Headline + Quick Route Matcher Card */}
-        <div className="max-w-xl space-y-6">
+        {/* Left Column: Headline + Quick Route Matcher Card inside clean left area */}
+        <div className="max-w-lg space-y-6">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-soft px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-dark">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-brand" />
