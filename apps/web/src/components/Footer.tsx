@@ -57,7 +57,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="mt-auto border-t border-line/70 bg-[#eef7f1]">
+    <footer className="mt-auto border-t border-line/70 bg-[#fbfdfb]">
       {/* Concept 6F Community Closing CTA Banner (Home page) */}
       {showClosingBanner && (
         <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 lg:px-8">
@@ -189,18 +189,18 @@ export function Footer() {
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-ink-secondary">
                 <li>
-                  <Link href="/#routes" className="hover:text-emerald-brand transition-colors">
-                    {locale === "en" ? "Carpool" : "কারপুল"}
+                  <Link href="/rides#carpool" className="hover:text-emerald-brand transition-colors">
+                    {locale === "en" ? "Carpool (Car)" : "কারপুল (কার)"}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#cng-pool" className="hover:text-emerald-brand transition-colors">
+                  <Link href="/rides#microbus" className="hover:text-emerald-brand transition-colors">
+                    {locale === "en" ? "Microbus Pool" : "মাইক্রোবাস পুল"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/rides#cng-pool" className="hover:text-emerald-brand transition-colors">
                     {locale === "en" ? "CNG Pool" : "সিএনজি পুল"}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#trust" className="hover:text-emerald-brand transition-colors">
-                    {locale === "en" ? "Women-Only" : "শুধু নারী"}
                   </Link>
                 </li>
                 <li>

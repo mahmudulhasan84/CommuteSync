@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
   Car,
+  Bus,
   Users,
   MapPin,
   Clock,
@@ -28,7 +29,7 @@ const STOPS = Array.from(
 export function HeroSection() {
   const { locale } = useLanguage();
   const router = useRouter();
-  const [mode, setMode] = useState<"carpool" | "cng">("carpool");
+  const [mode, setMode] = useState<"carpool" | "microbus" | "cng">("carpool");
   const [fromStop, setFromStop] = useState("kuril");
   const [toStop, setToStop] = useState("malibag");
   const [time, setTime] = useState("08:15");
@@ -103,7 +104,19 @@ export function HeroSection() {
                   }`}
                 >
                   <Car className="h-3.5 w-3.5" />
-                  <span>{locale === "en" ? "Carpool" : "কারপুল"}</span>
+                  <span>{locale === "en" ? "Car" : "কার"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("microbus")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 transition-all cursor-pointer ${
+                    mode === "microbus"
+                      ? "bg-emerald-brand text-white shadow-sm"
+                      : "text-ink-secondary hover:text-ink"
+                  }`}
+                >
+                  <Bus className="h-3.5 w-3.5" />
+                  <span>{locale === "en" ? "Microbus" : "মাইক্রোবাস"}</span>
                 </button>
                 <button
                   type="button"
@@ -115,7 +128,7 @@ export function HeroSection() {
                   }`}
                 >
                   <Users className="h-3.5 w-3.5" />
-                  <span>{locale === "en" ? "CNG Pool" : "সিএনজি পুল"}</span>
+                  <span>{locale === "en" ? "CNG" : "সিএনজি"}</span>
                 </button>
               </div>
             </div>

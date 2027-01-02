@@ -19,7 +19,7 @@ export function TrustServicesSection() {
   return (
     <section
       id="trust"
-      className="relative overflow-hidden border-y border-line/70 bg-[#fbfdfb] py-16 sm:py-20"
+      className="relative overflow-hidden border-y border-line/70 bg-[#eef7f1] py-16 sm:py-20"
     >
       <div className="transit-paper-grid pointer-events-none absolute inset-0 opacity-50" />
 

@@ -154,7 +154,7 @@ export function RolePreviewSection() {
   return (
     <section
       id="roles"
-      className="border-t border-line/70 bg-[#eef7f1] py-16 sm:py-20"
+      className="border-t border-line/70 bg-[#fbfdfb] py-16 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">

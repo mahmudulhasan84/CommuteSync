@@ -3,6 +3,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
 import { CostCalculatorSection } from "@/components/CostCalculatorSection";
+import { MicrobusSection } from "@/components/MicrobusSection";
 import { CngPoolSection } from "@/components/CngPoolSection";
 import { TrustServicesSection } from "@/components/TrustServicesSection";
 import { RolePreviewSection } from "@/components/RolePreviewSection";
@@ -15,6 +16,7 @@ export default function HomePage() {
       <main className="flex-1">
         <HeroSection />
         <CostCalculatorSection />
+        <MicrobusSection />
         <CngPoolSection />
         <TrustServicesSection />
         <RolePreviewSection />
