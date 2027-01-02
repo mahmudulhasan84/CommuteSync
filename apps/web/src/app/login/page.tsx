@@ -47,6 +47,9 @@ export default function LoginPage() {
         return;
       }
       setRedirecting(true);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("cs-auth-changed"));
+      }
       const status = data?.user?.status;
       const roles: string[] = Array.isArray(data?.user?.roles) ? data.user.roles : [];
       if (status === "PENDING") {
