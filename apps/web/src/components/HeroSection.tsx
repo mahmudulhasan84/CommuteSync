@@ -13,17 +13,17 @@ import {
   ArrowLeftRight,
 } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
+import { CORRIDORS } from "@/lib/data";
 
-const STOPS = [
-  { id: "kuril", en: "Kuril", bn: "কুড়িল" },
-  { id: "notun-bazar", en: "Notun Bazar", bn: "নতুন বাজার" },
-  { id: "badda", en: "Badda", bn: "বাড্ডা" },
-  { id: "rampura", en: "Rampura", bn: "রামপুরা" },
-  { id: "malibag", en: "Malibag", bn: "মালিবাগ" },
-  { id: "mirpur-10", en: "Mirpur 10", bn: "মিরপুর ১০" },
-  { id: "farmgate", en: "Farmgate", bn: "ফার্মগেট" },
-  { id: "buet", en: "BUET / DU", bn: "বুয়েট / ঢাবি" },
-];
+// Single source of truth derived directly from CORRIDORS
+const STOPS = Array.from(
+  new Map(
+    CORRIDORS.flatMap((c) => c.stops).map((s) => [
+      s.id,
+      { id: s.id, en: s.name.en, bn: s.name.bn },
+    ])
+  ).values()
+);
 
 export function HeroSection() {
   const { locale } = useLanguage();
