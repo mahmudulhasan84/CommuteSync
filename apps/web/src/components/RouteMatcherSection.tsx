@@ -98,7 +98,7 @@ export function RouteMatcherSection() {
   };
 
   return (
-    <section id="routes" className="py-16 sm:py-20">
+    <section id="routes" className="border-t border-line/70 bg-[#fbfdfb] py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <h2 className="text-2xl font-bold tracking-[-0.02em] text-ink sm:text-3xl">

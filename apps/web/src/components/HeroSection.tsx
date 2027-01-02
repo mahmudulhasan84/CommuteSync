@@ -40,7 +40,7 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#f4faf8] via-[#f7fbfa] to-surface pb-14 pt-8 sm:pb-20 sm:pt-12">
+    <section className="relative overflow-hidden bg-[#eef7f1] pb-14 pt-8 sm:pb-20 sm:pt-12">
       <div className="transit-paper-grid pointer-events-none absolute inset-0 opacity-45" />
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8">

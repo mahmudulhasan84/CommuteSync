@@ -36,7 +36,7 @@ export function CostCalculatorSection() {
   return (
     <section
       id="calculator"
-      className="relative overflow-hidden border-t border-line/70 bg-gradient-to-b from-surface via-[#f6fbf9] to-surface py-16 sm:py-20"
+      className="relative overflow-hidden border-t border-line/70 bg-[#fbfdfb] py-16 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Heading */}

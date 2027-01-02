@@ -57,7 +57,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="mt-auto bg-surface">
+    <footer className="mt-auto border-t border-line/70 bg-[#eef7f1]">
       {/* Concept 6F Community Closing CTA Banner (Home page) */}
       {showClosingBanner && (
         <section className="mx-auto max-w-6xl px-4 pb-10 pt-14 sm:px-6 lg:px-8">
