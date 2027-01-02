@@ -14,11 +14,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsOtp, setNeedsOtp] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [otpNotice, setOtpNotice] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
+  const [verifying, setVerifying] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setOtpNotice(null);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
@@ -27,6 +33,9 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (data?.error?.code === "EMAIL_NOT_VERIFIED") {
+          setNeedsOtp(true);
+        }
         setError(data?.error?.message ?? (locale === "en" ? "Login failed." : "লগইন ব্যর্থ হয়েছে।"));
         return;
       }
@@ -45,6 +54,71 @@ export default function LoginPage() {
       setError(locale === "en" ? "Network error. Please retry." : "ইন্টারনেট সমস্যা। আবার চেষ্টা করো।");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setResending(true);
+    setError(null);
+    setOtpNotice(null);
+    try {
+      const res = await fetch("/api/auth/otp/resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(
+          data?.error?.message ??
+            (locale === "en" ? "Could not send OTP." : "OTP পাঠানো যায়নি।")
+        );
+        return;
+      }
+      setOtpNotice(
+        locale === "en"
+          ? "A new 6-digit OTP has been sent to your email."
+          : "তোমার ইমেইলে নতুন ৬ সংখ্যার OTP পাঠানো হয়েছে।"
+      );
+    } catch {
+      setError(locale === "en" ? "Network error." : "ইন্টারনেট সমস্যা।");
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (!otp.trim()) {
+      setError(locale === "en" ? "Enter the 6-digit OTP." : "৬ সংখ্যার OTP লেখো।");
+      return;
+    }
+    setVerifying(true);
+    setError(null);
+    setOtpNotice(null);
+    try {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp: otp.trim() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(
+          data?.error?.message ??
+            (locale === "en" ? "Invalid OTP." : "ভুল OTP কোড।")
+        );
+        return;
+      }
+      if (data?.nextStep === "ID_REVIEW") {
+        router.push("/verify");
+      } else {
+        router.push("/dashboard/rider");
+      }
+      router.refresh();
+    } catch {
+      setError(locale === "en" ? "Network error." : "ইন্টারনেট সমস্যা।");
+    } finally {
+      setVerifying(false);
     }
   };
 
@@ -94,6 +168,61 @@ export default function LoginPage() {
               <p className="rounded-lg bg-amber-soft px-3 py-2 text-xs font-medium text-amber-brand">
                 {error}
               </p>
+            )}
+
+            {otpNotice && (
+              <p className="rounded-lg bg-emerald-soft px-3 py-2 text-xs font-medium text-emerald-dark">
+                {otpNotice}
+              </p>
+            )}
+
+            {needsOtp && (
+              <div className="space-y-2.5 rounded-xl border border-emerald-brand/30 bg-emerald-soft/40 p-3.5">
+                <span className="block text-xs font-semibold text-emerald-dark">
+                  {locale === "en"
+                    ? "Enter 6-digit OTP to verify your email"
+                    : "ইমেইল যাচাই করতে ৬ সংখ্যার OTP লেখো"}
+                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  placeholder="123456"
+                  className="h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-center text-base font-bold tracking-[0.25em] text-ink"
+                />
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={verifying}
+                    onClick={() => void handleVerifyOtp()}
+                    className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-emerald-brand text-xs font-semibold text-white hover:bg-emerald-dark disabled:opacity-60 cursor-pointer"
+                  >
+                    {verifying
+                      ? locale === "en"
+                        ? "Verifying..."
+                        : "যাচাই হচ্ছে..."
+                      : locale === "en"
+                      ? "Verify OTP"
+                      : "OTP যাচাই করো"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={resending}
+                    onClick={() => void handleResendOtp()}
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-line-strong bg-white px-3 text-xs font-semibold text-ink hover:bg-tint disabled:opacity-60 cursor-pointer"
+                  >
+                    {resending
+                      ? locale === "en"
+                        ? "Sending..."
+                        : "পাঠানো হচ্ছে..."
+                      : locale === "en"
+                      ? "Send New OTP"
+                      : "নতুন OTP পাঠাও"}
+                  </button>
+                </div>
+              </div>
             )}
 
             <button
