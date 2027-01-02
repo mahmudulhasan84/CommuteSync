@@ -313,8 +313,8 @@ export function TrustServicesSection() {
               <div className="flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 py-2.5 text-xs font-bold text-white shadow-sm">
                 <span>
                   {locale === "en"
-                    ? "Received (পেয়েছি) · ৳85"
-                    : "পেয়েছি (Received) · ৳৮৫"}
+                    ? "Received (পেয়েছি) · ৳87"
+                    : "পেয়েছি (Received) · ৳৮৭"}
                 </span>
                 <span>✓</span>
               </div>
@@ -323,8 +323,8 @@ export function TrustServicesSection() {
             <div className="mt-4 flex-1 rounded-xl border border-line bg-canvas/80 p-3">
               <div className="text-xs font-semibold text-ink">
                 {locale === "en"
-                  ? "Fare: ৳85 · Mutual Confirmation"
-                  : "ভাড়া: ৳৮৫ · উভয়পক্ষ নিশ্চিত"}
+                  ? "Fare: ৳87 · Mutual Confirmation"
+                  : "ভাড়া: ৳৮৭ · উভয়পক্ষ নিশ্চিত"}
               </div>
               <div className="mt-1.5 flex items-center gap-0.5">
                 {[0, 1, 2, 3, 4].map((i) => (

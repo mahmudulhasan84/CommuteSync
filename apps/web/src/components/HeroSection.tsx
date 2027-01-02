@@ -56,8 +56,8 @@ export function HeroSection() {
 
             <h1 className="mt-4 text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-ink sm:text-5xl">
               {locale === "en"
-                ? "One Car. Four Verified Colleagues. 76% Less Cost."
-                : "এক গাড়ি। চার ভেরিফায়েড সহযাত্রী। ৭৬% কম খরচ।"}
+                ? "One Car. Four Verified Colleagues. 75% Less Cost."
+                : "এক গাড়ি। চার ভেরিফায়েড সহযাত্রী। ৭৫% কম খরচ।"}
             </h1>
 
             <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base">
@@ -242,14 +242,14 @@ export function HeroSection() {
             {/* Floating Fair Split Card (Mid-Right) */}
             <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-sm sm:right-5 sm:px-3.5 sm:py-2.5">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-soft text-xs font-extrabold text-amber-brand">
-                ৳75
+                ৳87
               </div>
               <div className="leading-tight">
                 <div className="text-xs font-bold text-ink sm:text-sm">
-                  {locale === "en" ? "৳75 Fair Split" : "৳৭৫ ন্যায্য ভাগ"}
+                  {locale === "en" ? "৳87 Fair Split" : "৳৮৭ ন্যায্য ভাগ"}
                 </div>
                 <div className="text-[10px] text-ink-muted">
-                  {locale === "en" ? "Per Seat · Sample" : "প্রতি সিট · নমুনা"}
+                  {locale === "en" ? "Per Rider · 4-Way Split" : "প্রতি যাত্রী · ৪ জনে ভাগ"}
                 </div>
               </div>
             </div>

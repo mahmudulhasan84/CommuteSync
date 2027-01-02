@@ -15,6 +15,8 @@ export function CostCalculatorSection() {
   const filledRiders = selectedSeats.filter(Boolean).length;
   const totalPeople = filledRiders + 1; // riders + host driver
   const activeShare = Math.floor(BASE_TRIP_BDT / totalPeople);
+  const remainder = BASE_TRIP_BDT - activeShare * totalPeople;
+  const hostPays = activeShare + remainder;
   const savedPct = Math.round(((BASE_TRIP_BDT - activeShare) / BASE_TRIP_BDT) * 100);
 
   const toggleSeat = (idx: number) => {
@@ -242,6 +244,15 @@ export function CostCalculatorSection() {
                       : "ভাড়া ভাগ করতে একটি সিটে ক্লিক করো"}
                   </span>
                 </div>
+                <p className="mt-2 text-[11px] font-medium text-ink-secondary tabular-nums">
+                  {filledRiders > 0
+                    ? locale === "en"
+                      ? `Exact total: ${filledRiders}×৳${activeShare} + Host ৳${hostPays} = ৳${BASE_TRIP_BDT}`
+                      : `সঠিক যোগফল: ${filledRiders}×৳${activeShare} + হোস্ট ৳${hostPays} = ৳${BASE_TRIP_BDT}`
+                    : locale === "en"
+                    ? `Solo trip total: ৳${BASE_TRIP_BDT}`
+                    : `একা গেলে মোট ভাড়া: ৳${BASE_TRIP_BDT}`}
+                </p>
               </div>
             </div>
 
