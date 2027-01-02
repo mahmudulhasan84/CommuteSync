@@ -49,15 +49,15 @@ export function HeroSection() {
             ? "Verified Dhaka students and colleagues boarding a shared carpool near Metro Rail"
             : "ঢাকায় মেট্রোরেলের পাশে ভেরিফায়েড শিক্ষার্থী ও সহকর্মীদের শেয়ার্ড কারপুল"
         }
-        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[70%_center] sm:object-right"
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-[70%_center] xl:object-right"
       />
 
       {/* Subtle readability overlay on mobile only — desktop stays 100% sharp & untouched */}
       <div className="pointer-events-none absolute inset-0 bg-[#eef7f1]/75 lg:hidden" />
 
-      <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Left Column: Headline + Quick Route Matcher Card inside clean left area */}
-        <div className="max-w-lg space-y-6">
+      <div className="relative mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-12">
+        {/* Left Column: Headline + Quick Route Matcher Card cleanly inside white-mint space */}
+        <div className="max-w-[460px] space-y-5">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-soft px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-dark">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-brand" />
@@ -66,13 +66,13 @@ export function HeroSection() {
                 : "ঢাকার ভেরিফায়েড কারপুল ও সিএনজি পুল"}
             </span>
 
-            <h1 className="mt-4 text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-ink sm:text-5xl">
+            <h1 className="mt-4 text-3xl font-extrabold leading-[1.14] tracking-[-0.03em] text-ink sm:text-[42px]">
               {locale === "en"
                 ? "One Car. Four Verified Colleagues. 75% Less Cost."
                 : "এক গাড়ি। চার ভেরিফায়েড সহযাত্রী। ৭৫% কম খরচ।"}
             </h1>
 
-            <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+            <p className="mt-3 max-w-[420px] text-sm leading-relaxed text-ink-secondary sm:text-[15px]">
               {locale === "en"
                 ? "Daily campus & office ride-sharing for Dhaka's verified commuters. Pool comfortable cars or CNGs along Pragati Sarani, Gulshan, BUET/DU, and Motijheel."
                 : "ঢাকার ভেরিফায়েড ছাত্র ও চাকরিজীবীদের প্রতিদিনের নিরাপদ যাতায়াত। প্রগতি সরণি, গুলশান, বুয়েট/ঢাবি ও মতিঝিল রুটে গাড়ি বা সিএনজি শেয়ার করো।"}
