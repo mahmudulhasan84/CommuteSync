@@ -204,7 +204,7 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#calculator" className="hover:text-emerald-brand transition-colors">
+                  <Link href="/fare-split" className="hover:text-emerald-brand transition-colors">
                     {locale === "en" ? "Fare Split" : "ভাড়া ভাগ"}
                   </Link>
                 </li>
@@ -227,7 +227,7 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#calculator" className="hover:text-emerald-brand transition-colors">
+                  <Link href="/fare-split" className="hover:text-emerald-brand transition-colors">
                     {locale === "en" ? "Fare Calculator" : "ভাড়া ক্যালকুলেটর"}
                   </Link>
                 </li>
@@ -245,7 +245,7 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#trust" className="hover:text-emerald-brand transition-colors">
+                  <Link href="/trust-safety" className="hover:text-emerald-brand transition-colors">
                     {locale === "en" ? "Trust & Safety" : "বিশ্বাস ও নিরাপত্তা"}
                   </Link>
                 </li>

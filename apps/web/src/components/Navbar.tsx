@@ -158,17 +158,17 @@ export function Navbar() {
     },
     {
       id: "fare",
-      href: isHome ? "#calculator" : "/#calculator",
+      href: "/fare-split",
       label: locale === "en" ? "Fare Split" : "ভাড়া ভাগ",
       icon: Calculator,
-      isCurrent: isHome && activeTab === "fare",
+      isCurrent: pathname === "/fare-split",
     },
     {
       id: "trust",
-      href: isHome ? "#trust" : "/#trust",
+      href: "/trust-safety",
       label: locale === "en" ? "Trust & Safety" : "বিশ্বাস ও নিরাপত্তা",
       icon: ShieldCheck,
-      isCurrent: isHome && activeTab === "trust",
+      isCurrent: pathname === "/trust-safety",
     },
   ];
 
@@ -339,7 +339,7 @@ export function Navbar() {
               <span>{locale === "en" ? "CNG Pool" : "সিএনজি পুল"}</span>
             </Link>
             <Link
-              href={isHome ? "#calculator" : "/#calculator"}
+              href="/fare-split"
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-ink-secondary hover:bg-tint hover:text-ink"
             >
@@ -347,7 +347,7 @@ export function Navbar() {
               <span>{locale === "en" ? "Fare Split" : "ভাড়া ভাগ"}</span>
             </Link>
             <Link
-              href={isHome ? "#trust" : "/#trust"}
+              href="/trust-safety"
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium text-ink-secondary hover:bg-tint hover:text-ink"
             >
