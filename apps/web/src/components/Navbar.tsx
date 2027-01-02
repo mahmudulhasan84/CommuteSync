@@ -41,7 +41,8 @@ export function clearNavbarAuthCache() {
 
 function readCachedAuthUser(): { hit: boolean; user: SessionUser | null } {
   const now = Date.now();
-  if (memoryUserCache && now - memoryUserCache.ts < AUTH_CACHE_TTL_MS) {
+  // Only cache signed-in users so logging in from any page is always picked up immediately
+  if (memoryUserCache?.user && now - memoryUserCache.ts < AUTH_CACHE_TTL_MS) {
     return { hit: true, user: memoryUserCache.user };
   }
   if (typeof window !== "undefined") {
@@ -49,7 +50,7 @@ function readCachedAuthUser(): { hit: boolean; user: SessionUser | null } {
       const raw = window.sessionStorage.getItem(AUTH_CACHE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { user: SessionUser | null; ts: number };
-        if (typeof parsed.ts === "number" && now - parsed.ts < AUTH_CACHE_TTL_MS) {
+        if (parsed.user && typeof parsed.ts === "number" && now - parsed.ts < AUTH_CACHE_TTL_MS) {
           memoryUserCache = parsed;
           return { hit: true, user: parsed.user };
         }
@@ -62,13 +63,16 @@ function readCachedAuthUser(): { hit: boolean; user: SessionUser | null } {
 }
 
 function writeCachedAuthUser(user: SessionUser | null) {
+  if (!user) {
+    clearNavbarAuthCache();
+    return;
+  }
   const entry = { user, ts: Date.now() };
   memoryUserCache = entry;
   if (typeof window !== "undefined") {
     try {
       window.sessionStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(entry));
-      if (user) window.sessionStorage.setItem("cs-auth", "1");
-      else window.sessionStorage.removeItem("cs-auth");
+      window.sessionStorage.setItem("cs-auth", "1");
     } catch {
       // ignore storage quota errors
     }

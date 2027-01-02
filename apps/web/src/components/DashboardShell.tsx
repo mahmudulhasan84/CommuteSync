@@ -158,6 +158,8 @@ export function DashboardShell({
       await fetch("/api/auth/logout", { method: "POST" });
       if (typeof window !== "undefined") {
         window.sessionStorage.removeItem("cs-auth");
+        window.sessionStorage.removeItem("cs-auth-user-cache");
+        window.dispatchEvent(new Event("cs-auth-changed"));
       }
       setUser(null);
       router.push("/");
