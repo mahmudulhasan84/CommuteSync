@@ -19,7 +19,10 @@ const hindSiliguri = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
-  title: "CommuteSync — Verified Campus & Office Carpooling",
+  title: {
+    default: "CommuteSync — Verified Campus & Office Carpooling",
+    template: "%s | CommuteSync",
+  },
   description:
     "Safe, routine daily carpooling for verified university students and corporate employees along shared Dhaka corridors with automated monthly cost splitting.",
   manifest: "/manifest.webmanifest",

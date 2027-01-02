@@ -88,23 +88,34 @@ export function DashboardShell({
     };
   }, [pathname]);
 
-  const roles = [
+  const allRoles: Array<{
+    role: "PASSENGER" | "HOST" | "MODERATOR";
+    href: string;
+    label: string;
+    active: boolean;
+  }> = [
     {
+      role: "PASSENGER",
       href: "/dashboard/rider",
       label: locale === "en" ? "Rider" : "যাত্রী",
       active: pathname === "/dashboard/rider",
     },
     {
+      role: "HOST",
       href: "/dashboard/host",
       label: locale === "en" ? "Host" : "হোস্ট",
       active: pathname === "/dashboard/host",
     },
     {
+      role: "MODERATOR",
       href: "/dashboard/moderator",
       label: locale === "en" ? "Mod" : "মড",
       active: pathname === "/dashboard/moderator",
     },
   ];
+  const roles = user?.roles?.length
+    ? allRoles.filter((r) => user.roles!.includes(r.role))
+    : allRoles.filter((r) => r.role !== "MODERATOR");
 
   const handleSosTrigger = async (coords: { lat?: number; lng?: number }) => {
     if (!activeRideId) {

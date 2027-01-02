@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,9 +11,15 @@ import {
   ArrowRight,
   Smartphone,
   MapPin,
+  X,
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { useLanguage } from "@/lib/language-context";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
 
 const PILOT_STOPS = [
   { en: "Kuril", bn: "কুড়িল" },
@@ -28,6 +34,27 @@ export function Footer() {
   const { locale, toggleLocale } = useLanguage();
   const pathname = usePathname();
   const showClosingBanner = pathname === "/";
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      await deferredPrompt.userChoice.catch(() => {});
+      setDeferredPrompt(null);
+    } else {
+      setShowInstallHelp(true);
+    }
+  };
 
   return (
     <footer className="mt-auto bg-surface">
@@ -96,15 +123,16 @@ export function Footer() {
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link
-                  href="/dashboard/rider"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-emerald-brand/40 bg-white px-5 text-sm font-semibold text-emerald-dark transition-colors hover:bg-emerald-soft"
+                <button
+                  type="button"
+                  onClick={() => void handleInstallClick()}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-emerald-brand/40 bg-white px-5 text-sm font-semibold text-emerald-dark transition-colors hover:bg-emerald-soft cursor-pointer"
                 >
                   <Smartphone className="h-4 w-4" />
                   <span>
                     {locale === "en" ? "Install Mobile PWA" : "মোবাইল অ্যাপ (PWA)"}
                   </span>
-                </Link>
+                </button>
               </div>
 
               {/* Pilot Stops Pill Bar */}
@@ -166,7 +194,7 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#roles" className="hover:text-emerald-brand transition-colors">
+                  <Link href="/#cng-pool" className="hover:text-emerald-brand transition-colors">
                     {locale === "en" ? "CNG Pool" : "সিএনজি পুল"}
                   </Link>
                 </li>
@@ -217,13 +245,13 @@ export function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/dashboard/moderator" className="hover:text-emerald-brand transition-colors">
-                    {locale === "en" ? "Moderator Queue" : "মডারেটর প্যানেল"}
+                  <Link href="/#trust" className="hover:text-emerald-brand transition-colors">
+                    {locale === "en" ? "Trust & Safety" : "বিশ্বাস ও নিরাপত্তা"}
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#trust" className="hover:text-emerald-brand transition-colors">
-                    {locale === "en" ? "Trust & Safety" : "বিশ্বাস ও নিরাপত্তা"}
+                  <Link href="/#cng-pool" className="hover:text-emerald-brand transition-colors">
+                    {locale === "en" ? "CNG Demand Pools" : "সিএনজি ডিমান্ড পুল"}
                   </Link>
                 </li>
               </ul>
@@ -234,6 +262,16 @@ export function Footer() {
                 {locale === "en" ? "Support & Legal" : "সহায়তা ও নীতি"}
               </h3>
               <ul className="mt-3 space-y-2 text-sm text-ink-secondary">
+                <li>
+                  <Link href="/contact" className="hover:text-emerald-brand transition-colors">
+                    {locale === "en" ? "Contact & Complaints" : "যোগাযোগ ও অভিযোগ"}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="hover:text-emerald-brand transition-colors">
+                    {locale === "en" ? "Terms & Rules" : "শর্তাবলি ও নিয়ম"}
+                  </Link>
+                </li>
                 <li>
                   <Link href="/privacy" className="hover:text-emerald-brand transition-colors">
                     {locale === "en" ? "Privacy Policy" : "গোপনীয়তা নীতি"}
@@ -267,6 +305,65 @@ export function Footer() {
           </div>
         </div>
       </div>
+
+      {/* PWA Install Instructions Modal */}
+      {showInstallHelp && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-xs"
+          onClick={() => setShowInstallHelp(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-soft text-emerald-brand">
+                  <Smartphone className="h-5 w-5" />
+                </div>
+                <h3 className="text-base font-bold text-ink">
+                  {locale === "en" ? "Install CommuteSync App" : "CommuteSync অ্যাপ ইনস্টল করো"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowInstallHelp(false)}
+                aria-label="Close"
+                className="rounded-lg p-1 text-ink-muted hover:bg-tint hover:text-ink cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3 text-sm text-ink-secondary">
+              <div className="rounded-xl border border-line bg-canvas p-3">
+                <strong className="block text-ink">
+                  {locale === "en" ? "Android (Chrome):" : "Android (Chrome):"}
+                </strong>
+                {locale === "en"
+                  ? "Tap the ⋮ menu in the top-right corner, then choose 'Install app' or 'Add to Home screen'."
+                  : "ওপরের ডানপাশের ⋮ মেনুতে ট্যাপ করে 'Install app' বা 'Add to Home screen' বাছাই করো।"}
+              </div>
+              <div className="rounded-xl border border-line bg-canvas p-3">
+                <strong className="block text-ink">
+                  {locale === "en" ? "iPhone (Safari):" : "iPhone (Safari):"}
+                </strong>
+                {locale === "en"
+                  ? "Tap the Share icon at the bottom, then select 'Add to Home Screen'."
+                  : "নিচের Share আইকনে ট্যাপ করে 'Add to Home Screen' বাছাই করো।"}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowInstallHelp(false)}
+              className="mt-5 h-10 w-full rounded-xl bg-emerald-brand text-sm font-semibold text-white hover:bg-emerald-dark cursor-pointer"
+            >
+              {locale === "en" ? "Got it" : "বুঝেছি"}
+            </button>
+          </div>
+        </div>
+      )}
     </footer>
   );
 }

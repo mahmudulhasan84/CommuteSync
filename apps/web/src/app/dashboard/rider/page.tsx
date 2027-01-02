@@ -62,24 +62,36 @@ export default function RiderDashboardPage() {
     );
   };
 
+  const nowDhaka = new Date();
+  const formatMonthLabel = (offset: number, lang: "en" | "bn") => {
+    const d = new Date(nowDhaka.getFullYear(), nowDhaka.getMonth() - offset, 1);
+    return new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-US", {
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Dhaka",
+    }).format(d);
+  };
+  const currentMonthEn = formatMonthLabel(0, "en");
+  const currentMonthBn = formatMonthLabel(0, "bn");
+
   const ledgerRows = [
     {
-      month: { en: "November 2026", bn: "নভেম্বর ২০২৬" },
-      trips: 20,
-      amount: 2760,
-      status: { en: "Settled", bn: "পরিশোধিত" },
-    },
-    {
-      month: { en: "October 2026", bn: "অক্টোবর ২০২৬" },
-      trips: 18,
-      amount: 2484,
-      status: { en: "Settled", bn: "পরিশোধিত" },
-    },
-    {
-      month: { en: "December 2026", bn: "ডিসেম্বর ২০২৬" },
+      month: { en: currentMonthEn, bn: currentMonthBn },
       trips: bookedDays.length * 4,
       amount: monthlyEstimate,
       status: { en: "Live", bn: "চলমান" },
+    },
+    {
+      month: { en: formatMonthLabel(1, "en"), bn: formatMonthLabel(1, "bn") },
+      trips: 0,
+      amount: 0,
+      status: { en: "No dues", bn: "বাকি নেই" },
+    },
+    {
+      month: { en: formatMonthLabel(2, "en"), bn: formatMonthLabel(2, "bn") },
+      trips: 0,
+      amount: 0,
+      status: { en: "No dues", bn: "বাকি নেই" },
     },
   ];
 
@@ -165,7 +177,7 @@ export default function RiderDashboardPage() {
 
             <div className="rounded-2xl border border-line bg-surface p-5">
               <span className="text-xs font-medium text-ink-muted">
-                {locale === "en" ? "December share" : "ডিসেম্বরের আনুমানিক খরচ"}
+                {locale === "en" ? `${currentMonthEn} estimate` : `${currentMonthBn}-এর আনুমানিক খরচ`}
               </span>
               <p className="mt-1.5 text-3xl font-bold text-ink tabular-nums">
                 {formatBDT(monthlyEstimate, locale)}

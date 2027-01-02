@@ -431,7 +431,7 @@ export default function ModeratorDashboardPage() {
                             : "রুট ম্যাচিং সার্ভিস"}
                         </span>
                         <span className="text-[11px] text-ink-muted tabular-nums">
-                          42ms · 1,284 scans
+                          {locale === "en" ? "See Worker Monitor tab" : "ওয়ার্কার মনিটর ট্যাবে দেখো"}
                         </span>
                       </div>
                     </div>
@@ -450,7 +450,7 @@ export default function ModeratorDashboardPage() {
                             : "মাসিক খরচ সার্ভিস"}
                         </span>
                         <span className="text-[11px] text-ink-muted tabular-nums">
-                          49/49 reconciled
+                          {locale === "en" ? "Live DB queue status" : "লাইভ ডাটাবেস কিউ স্ট্যাটাস"}
                         </span>
                       </div>
                     </div>

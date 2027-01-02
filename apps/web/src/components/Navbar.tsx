@@ -115,7 +115,7 @@ export function Navbar() {
     },
     {
       id: "cng",
-      href: isHome ? "#roles" : "/#roles",
+      href: isHome ? "#cng-pool" : "/#cng-pool",
       label: locale === "en" ? "CNG Pool" : "সিএনজি পুল",
       icon: Users,
     },

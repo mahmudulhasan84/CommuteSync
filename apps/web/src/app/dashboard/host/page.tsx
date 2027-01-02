@@ -345,29 +345,33 @@ export default function HostDashboardPage() {
 
             <div className="rounded-2xl border border-line bg-surface p-5">
               <span className="text-xs font-medium text-ink-muted">
-                {locale === "en" ? "Monthly Route Pool" : "মোট মাসিক রুট খরচ"}
+                {locale === "en" ? "Total Route Cost" : "মোট রুট খরচ"}
               </span>
               <p className="mt-1.5 text-3xl font-bold text-ink tabular-nums">
                 {formatBDT(monthlyPool, locale)}
               </p>
-              <span className="mt-1 block text-xs text-ink-muted">
+              <span className="mt-1 block text-xs text-ink-muted tabular-nums">
                 {locale === "en"
-                  ? "Fuel, tolls & upkeep buffer"
-                  : "জ্বালানি, টোল ও রক্ষণাবেক্ষণ"}
+                  ? `Host pays remaining: ${formatBDT(Math.max(0, monthlyPool - riderContribution), locale)}`
+                  : `হোস্টের বাকি অংশ: ${formatBDT(Math.max(0, monthlyPool - riderContribution), locale)}`}
               </span>
             </div>
 
             <div className="rounded-2xl border border-emerald-brand/20 bg-emerald-soft p-5">
               <span className="text-xs font-medium text-emerald-dark">
-                {locale === "en" ? "Fuel Recovery" : "যাত্রীদের থেকে প্রাপ্ত শেয়ার"}
+                {locale === "en" ? "Collected from Riders" : "যাত্রীদের থেকে আদায়"}
               </span>
               <p className="mt-1.5 text-3xl font-bold text-emerald-dark tabular-nums">
                 {formatBDT(riderContribution, locale)}
               </p>
               <span className="mt-1 block text-xs text-emerald-dark/80">
-                {locale === "en"
-                  ? "Projected monthly share"
-                  : "আনুমানিক মাসিক আদায়"}
+                {filledSeats > 0
+                  ? locale === "en"
+                    ? `Projected share from ${filledSeats} rider(s)`
+                    : `${formatNumber(filledSeats, locale)} জন যাত্রীর আনুমানিক শেয়ার`
+                  : locale === "en"
+                  ? "No filled seats yet — ৳0 collected"
+                  : "এখনো কোনো সিট ভরেনি — ৳০ আদায়"}
               </span>
             </div>
           </div>
